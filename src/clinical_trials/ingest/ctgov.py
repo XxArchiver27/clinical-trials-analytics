@@ -5,11 +5,12 @@ from __future__ import annotations
 import gzip
 import json
 import os
-import time
 from collections.abc import Iterator
 from pathlib import Path
 
 import requests
+
+from clinical_trials.ingest.http import get_json_with_retry
 
 BASE_URL = "https://clinicaltrials.gov/api/v2/studies"
 USER_AGENT = "clinical-trials-analytics/0.1"
@@ -33,22 +34,10 @@ FIELDS: list[str] = [
 
 
 def _get_with_retry(session, params: dict) -> dict:
-    """GET one page, retrying 429/5xx/connection errors/timeouts with a 2**attempt second pause."""
-    headers = {"User-Agent": USER_AGENT}
-    for attempt in range(MAX_RETRIES + 1):
-        try:
-            resp = session.get(BASE_URL, params=params, headers=headers, timeout=60)
-        except (requests.ConnectionError, requests.Timeout):
-            if attempt == MAX_RETRIES:
-                raise
-        else:
-            if resp.status_code != 429 and resp.status_code < 500:
-                resp.raise_for_status()
-                return resp.json()
-            if attempt == MAX_RETRIES:
-                resp.raise_for_status()
-        time.sleep(2**attempt)
-    raise AssertionError("unreachable")
+    """GET one page with the shared retry policy."""
+    return get_json_with_retry(
+        session, BASE_URL, params, {"User-Agent": USER_AGENT}, max_retries=MAX_RETRIES
+    )
 
 
 def iter_pages(

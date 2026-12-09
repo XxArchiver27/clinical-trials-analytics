@@ -1,0 +1,510 @@
+{
+ "requested_pmids": [
+  "11964584",
+  "12064356",
+  "12200551",
+  "15139054",
+  "15784740",
+  "16002461",
+  "16131307",
+  "16194720",
+  "18157014",
+  "18339778",
+  "18813360",
+  "19021330",
+  "19204409",
+  "19725717",
+  "20018326",
+  "20093904",
+  "20127832",
+  "20479459",
+  "20552718",
+  "20571122",
+  "20615005",
+  "20952014",
+  "21147188",
+  "21198181",
+  "21512706",
+  "21518985",
+  "22291982",
+  "22531559",
+  "22825366",
+  "23264349",
+  "23296038",
+  "23793973",
+  "24077846",
+  "24275240",
+  "24772006",
+  "25220104",
+  "25231176",
+  "25349073",
+  "25448584",
+  "25785789",
+  "25985386",
+  "26223239",
+  "26564066",
+  "26688324",
+  "27159065",
+  "27224934",
+  "27749339",
+  "28498504",
+  "28500373",
+  "28753927",
+  "29967006",
+  "30214318",
+  "31004420",
+  "31683641",
+  "32503132",
+  "33095148",
+  "34872750",
+  "36066851",
+  "40700681",
+  "6687518",
+  "8108173",
+  "9032208",
+  "9657665"
+ ],
+ "works": [
+  {
+   "pmid": "11964584",
+   "openalex_id": "W2118344096",
+   "publication_year": 2002,
+   "cited_by_count": 140,
+   "work_type": "article"
+  },
+  {
+   "pmid": "12064356",
+   "openalex_id": "W276581401",
+   "publication_year": 2002,
+   "cited_by_count": 27,
+   "work_type": "article"
+  },
+  {
+   "pmid": "12200551",
+   "openalex_id": "W2014967817",
+   "publication_year": 2002,
+   "cited_by_count": 445,
+   "work_type": "article"
+  },
+  {
+   "pmid": "15139054",
+   "openalex_id": "W2025765277",
+   "publication_year": 2004,
+   "cited_by_count": 127,
+   "work_type": "article"
+  },
+  {
+   "pmid": "15784740",
+   "openalex_id": "W2137489081",
+   "publication_year": 2005,
+   "cited_by_count": 199,
+   "work_type": "article"
+  },
+  {
+   "pmid": "16002461",
+   "openalex_id": "W2105484712",
+   "publication_year": 2005,
+   "cited_by_count": 72,
+   "work_type": "article"
+  },
+  {
+   "pmid": "16131307",
+   "openalex_id": "W2085066723",
+   "publication_year": 2005,
+   "cited_by_count": 16,
+   "work_type": "article"
+  },
+  {
+   "pmid": "16194720",
+   "openalex_id": "W2162948221",
+   "publication_year": 2005,
+   "cited_by_count": 41,
+   "work_type": "article"
+  },
+  {
+   "pmid": "18157014",
+   "openalex_id": "W1993564928",
+   "publication_year": 2008,
+   "cited_by_count": 79,
+   "work_type": "article"
+  },
+  {
+   "pmid": "18339778",
+   "openalex_id": "W2138147804",
+   "publication_year": 2008,
+   "cited_by_count": 34,
+   "work_type": "article"
+  },
+  {
+   "pmid": "18813360",
+   "openalex_id": "W1875750479",
+   "publication_year": 2008,
+   "cited_by_count": 92,
+   "work_type": "article"
+  },
+  {
+   "pmid": "19021330",
+   "openalex_id": "W1984073504",
+   "publication_year": 2008,
+   "cited_by_count": 7,
+   "work_type": "article"
+  },
+  {
+   "pmid": "19204409",
+   "openalex_id": "W2005480414",
+   "publication_year": 2009,
+   "cited_by_count": 51,
+   "work_type": "article"
+  },
+  {
+   "pmid": "19725717",
+   "openalex_id": "W2040099854",
+   "publication_year": 2009,
+   "cited_by_count": 23,
+   "work_type": "article"
+  },
+  {
+   "pmid": "20018326",
+   "openalex_id": "W2166545601",
+   "publication_year": 2009,
+   "cited_by_count": 85,
+   "work_type": "article"
+  },
+  {
+   "pmid": "20093904",
+   "openalex_id": "W2017397122",
+   "publication_year": 2010,
+   "cited_by_count": 16,
+   "work_type": "article"
+  },
+  {
+   "pmid": "20127832",
+   "openalex_id": "W2161825224",
+   "publication_year": 2010,
+   "cited_by_count": 50,
+   "work_type": "article"
+  },
+  {
+   "pmid": "20479459",
+   "openalex_id": "W2167919035",
+   "publication_year": 2010,
+   "cited_by_count": 725,
+   "work_type": "article"
+  },
+  {
+   "pmid": "20552718",
+   "openalex_id": "W2117693102",
+   "publication_year": 2010,
+   "cited_by_count": 170,
+   "work_type": "review"
+  },
+  {
+   "pmid": "20571122",
+   "openalex_id": "W2123795787",
+   "publication_year": 2010,
+   "cited_by_count": 118,
+   "work_type": "article"
+  },
+  {
+   "pmid": "20615005",
+   "openalex_id": "W2144150466",
+   "publication_year": 2010,
+   "cited_by_count": 10,
+   "work_type": "article"
+  },
+  {
+   "pmid": "20952014",
+   "openalex_id": "W2092109413",
+   "publication_year": 2010,
+   "cited_by_count": 17,
+   "work_type": "article"
+  },
+  {
+   "pmid": "21147188",
+   "openalex_id": "W2054510929",
+   "publication_year": 2010,
+   "cited_by_count": 71,
+   "work_type": "article"
+  },
+  {
+   "pmid": "21198181",
+   "openalex_id": "W2076651809",
+   "publication_year": 2010,
+   "cited_by_count": 5,
+   "work_type": "article"
+  },
+  {
+   "pmid": "21512706",
+   "openalex_id": "W2001755517",
+   "publication_year": 2011,
+   "cited_by_count": 37,
+   "work_type": "article"
+  },
+  {
+   "pmid": "21518985",
+   "openalex_id": "W2091604613",
+   "publication_year": 2011,
+   "cited_by_count": 78,
+   "work_type": "article"
+  },
+  {
+   "pmid": "22291982",
+   "openalex_id": "W2033160882",
+   "publication_year": 2012,
+   "cited_by_count": 55,
+   "work_type": "article"
+  },
+  {
+   "pmid": "22531559",
+   "openalex_id": "W1838560344",
+   "publication_year": 2012,
+   "cited_by_count": 15,
+   "work_type": "article"
+  },
+  {
+   "pmid": "22825366",
+   "openalex_id": "W2059805968",
+   "publication_year": 2012,
+   "cited_by_count": 447,
+   "work_type": "article"
+  },
+  {
+   "pmid": "23264349",
+   "openalex_id": "W2072560208",
+   "publication_year": 2012,
+   "cited_by_count": 93,
+   "work_type": "article"
+  },
+  {
+   "pmid": "23296038",
+   "openalex_id": "W2149369079",
+   "publication_year": 2013,
+   "cited_by_count": 20,
+   "work_type": "article"
+  },
+  {
+   "pmid": "23793973",
+   "openalex_id": "W175686509",
+   "publication_year": 2013,
+   "cited_by_count": 36,
+   "work_type": "review"
+  },
+  {
+   "pmid": "24077846",
+   "openalex_id": "W2136161953",
+   "publication_year": 2013,
+   "cited_by_count": 105,
+   "work_type": "article"
+  },
+  {
+   "pmid": "24275240",
+   "openalex_id": "W2154395470",
+   "publication_year": 2013,
+   "cited_by_count": 90,
+   "work_type": "letter"
+  },
+  {
+   "pmid": "24772006",
+   "openalex_id": "W4300916248",
+   "publication_year": 2008,
+   "cited_by_count": 43,
+   "work_type": "article"
+  },
+  {
+   "pmid": "25220104",
+   "openalex_id": "W2090151662",
+   "publication_year": 2014,
+   "cited_by_count": 57,
+   "work_type": "review"
+  },
+  {
+   "pmid": "25231176",
+   "openalex_id": "W2047333177",
+   "publication_year": 2014,
+   "cited_by_count": 18,
+   "work_type": "article"
+  },
+  {
+   "pmid": "25349073",
+   "openalex_id": "W2154528682",
+   "publication_year": 2014,
+   "cited_by_count": 46,
+   "work_type": "article"
+  },
+  {
+   "pmid": "25448584",
+   "openalex_id": "W2038222001",
+   "publication_year": 2014,
+   "cited_by_count": 18,
+   "work_type": "article"
+  },
+  {
+   "pmid": "25785789",
+   "openalex_id": "W2109095408",
+   "publication_year": 2015,
+   "cited_by_count": 325,
+   "work_type": "article"
+  },
+  {
+   "pmid": "25985386",
+   "openalex_id": "W296392995",
+   "publication_year": 2015,
+   "cited_by_count": 71,
+   "work_type": "article"
+  },
+  {
+   "pmid": "26223239",
+   "openalex_id": "W1934818799",
+   "publication_year": 2015,
+   "cited_by_count": 540,
+   "work_type": "article"
+  },
+  {
+   "pmid": "26564066",
+   "openalex_id": "W2114004491",
+   "publication_year": 2015,
+   "cited_by_count": 14,
+   "work_type": "article"
+  },
+  {
+   "pmid": "26688324",
+   "openalex_id": "W2188483738",
+   "publication_year": 2015,
+   "cited_by_count": 9,
+   "work_type": "article"
+  },
+  {
+   "pmid": "27159065",
+   "openalex_id": "W2349784276",
+   "publication_year": 2016,
+   "cited_by_count": 48,
+   "work_type": "article"
+  },
+  {
+   "pmid": "27224934",
+   "openalex_id": "W2407583327",
+   "publication_year": 2016,
+   "cited_by_count": 89,
+   "work_type": "article"
+  },
+  {
+   "pmid": "27749339",
+   "openalex_id": "W2530516863",
+   "publication_year": 2016,
+   "cited_by_count": 62,
+   "work_type": "article"
+  },
+  {
+   "pmid": "28498504",
+   "openalex_id": "W2612997660",
+   "publication_year": 2017,
+   "cited_by_count": 40,
+   "work_type": "article"
+  },
+  {
+   "pmid": "28500373",
+   "openalex_id": "W2612048534",
+   "publication_year": 2017,
+   "cited_by_count": 86,
+   "work_type": "article"
+  },
+  {
+   "pmid": "28753927",
+   "openalex_id": "W2737528652",
+   "publication_year": 2017,
+   "cited_by_count": 66,
+   "work_type": "article"
+  },
+  {
+   "pmid": "29967006",
+   "openalex_id": "W2810718311",
+   "publication_year": 2018,
+   "cited_by_count": 125,
+   "work_type": "article"
+  },
+  {
+   "pmid": "30214318",
+   "openalex_id": "W2888219269",
+   "publication_year": 2018,
+   "cited_by_count": 53,
+   "work_type": "article"
+  },
+  {
+   "pmid": "31004420",
+   "openalex_id": "W2937711145",
+   "publication_year": 2019,
+   "cited_by_count": 12,
+   "work_type": "article"
+  },
+  {
+   "pmid": "31683641",
+   "openalex_id": "W2982532616",
+   "publication_year": 2019,
+   "cited_by_count": 22,
+   "work_type": "review"
+  },
+  {
+   "pmid": "32503132",
+   "openalex_id": "W3034022126",
+   "publication_year": 2020,
+   "cited_by_count": 46,
+   "work_type": "review"
+  },
+  {
+   "pmid": "33095148",
+   "openalex_id": "W3093793683",
+   "publication_year": 2020,
+   "cited_by_count": 46,
+   "work_type": "article"
+  },
+  {
+   "pmid": "34872750",
+   "openalex_id": "W3214177061",
+   "publication_year": 2021,
+   "cited_by_count": 47,
+   "work_type": "article"
+  },
+  {
+   "pmid": "36066851",
+   "openalex_id": "W4294770786",
+   "publication_year": 2022,
+   "cited_by_count": 24,
+   "work_type": "article"
+  },
+  {
+   "pmid": "40700681",
+   "openalex_id": "W4412606026",
+   "publication_year": 2025,
+   "cited_by_count": 14,
+   "work_type": "article"
+  },
+  {
+   "pmid": "6687518",
+   "openalex_id": "W1613195373",
+   "publication_year": 1983,
+   "cited_by_count": 118,
+   "work_type": "article"
+  },
+  {
+   "pmid": "8108173",
+   "openalex_id": "W2092021123",
+   "publication_year": 1994,
+   "cited_by_count": 45,
+   "work_type": "article"
+  },
+  {
+   "pmid": "9032208",
+   "openalex_id": "W2030213496",
+   "publication_year": 1997,
+   "cited_by_count": 114,
+   "work_type": "article"
+  },
+  {
+   "pmid": "9657665",
+   "openalex_id": "W2056436533",
+   "publication_year": 1998,
+   "cited_by_count": 38,
+   "work_type": "article"
+  }
+ ]
+}

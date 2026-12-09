@@ -8,7 +8,7 @@ import json
 import pytest
 import requests
 
-from clinical_trials.ingest import ctgov
+from clinical_trials.ingest import ctgov, http
 
 
 class FakeResponse:
@@ -59,7 +59,7 @@ def test_iter_pages_follows_next_page_token():
 
 def test_retries_on_429_then_succeeds(monkeypatch):
     sleeps = []
-    monkeypatch.setattr(ctgov.time, "sleep", sleeps.append)
+    monkeypatch.setattr(http.time, "sleep", sleeps.append)
     session = FakeSession([FakeResponse(429), FakeResponse(503), page(["a"])])
     pages = list(ctgov.iter_pages(session))
     assert len(pages) == 1 and len(pages[0][0]) == 1
@@ -67,7 +67,7 @@ def test_retries_on_429_then_succeeds(monkeypatch):
 
 
 def test_retries_on_connection_error_then_gives_up(monkeypatch):
-    monkeypatch.setattr(ctgov.time, "sleep", lambda s: None)
+    monkeypatch.setattr(http.time, "sleep", lambda s: None)
     session = FakeSession([requests.ConnectionError("boom")] * 7)
     with pytest.raises(requests.ConnectionError):
         list(ctgov.iter_pages(session))
@@ -113,7 +113,7 @@ def test_since_adds_last_update_filter():
 
 def test_non_retryable_404_raises_without_retry(monkeypatch):
     sleeps = []
-    monkeypatch.setattr(ctgov.time, "sleep", sleeps.append)
+    monkeypatch.setattr(http.time, "sleep", sleeps.append)
     session = FakeSession([FakeResponse(404)])
     with pytest.raises(requests.HTTPError):
         list(ctgov.iter_pages(session))
@@ -121,7 +121,7 @@ def test_non_retryable_404_raises_without_retry(monkeypatch):
 
 
 def test_persistent_503_raises_after_seven_calls(monkeypatch):
-    monkeypatch.setattr(ctgov.time, "sleep", lambda s: None)
+    monkeypatch.setattr(http.time, "sleep", lambda s: None)
     session = FakeSession([FakeResponse(503)] * 7)
     with pytest.raises(requests.HTTPError):
         list(ctgov.iter_pages(session))
@@ -129,7 +129,7 @@ def test_persistent_503_raises_after_seven_calls(monkeypatch):
 
 
 def test_retries_on_timeout(monkeypatch):
-    monkeypatch.setattr(ctgov.time, "sleep", lambda s: None)
+    monkeypatch.setattr(http.time, "sleep", lambda s: None)
     session = FakeSession([requests.ReadTimeout("slow"), page(["a"])])
     pages = list(ctgov.iter_pages(session))
     assert len(pages) == 1 and len(session.calls) == 2
