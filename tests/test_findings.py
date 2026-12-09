@@ -61,3 +61,11 @@ def test_shares_are_probabilities(findings):
 
 def test_classifier_accuracy_recorded(findings):
     assert findings["why_stopped"]["classifier_holdout_accuracy"] >= 0.85
+
+
+def test_headline_numbers_in_readme(findings):
+    from clinical_trials.config import project_path
+
+    readme = project_path("README.md").read_text()
+    missing = {k: v for k, v in findings["headline"].items() if v not in readme}
+    assert not missing, missing
