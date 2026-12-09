@@ -1,0 +1,342 @@
+why_stopped,label,split
+The study will be rewritten as a data registry study,operational,dev
+A revised study has been listed here for us.,operational,dev
+Administrative reasons,operational,holdout
+Changes will be made in the design of one of the study IOLs,operational,dev
+Recruitment problems,enrollment,dev
+"Due to lagging enrollment, partly because of the COVID-19 pandemic, we were overtaken by the favourable preliminary results of the single-stage group during the study period.",efficacy,holdout
+"During the study period, no participants were enrolled in the study despite extensive recruitment methods.",enrollment,holdout
+"study withdrawn, no participants enrolled, changes in the study design planned",enrollment,dev
+Insufficient enrollment,enrollment,dev
+"The DSMB committee recommended closing the trial because of the COVID-19 risk in this ""at-risk"" oGVHD population if they came for study visits.",covid19,holdout
+Study was halted at this time due to other budgetary priorities. Completion of reporting has been delayed first due to covid restrictions and more recently due to war in Ukraine.,covid19,dev
+PI left university and IRB protocol closed,operational,dev
+The Principal Investigator is no longer at the Institution and a request for early termination of the grant supporting the study was submitted to NIH.,operational,dev
+Withdrawn prior to Einstein IRB approval,operational,dev
+The decision to terminate the study was due to efficacy/effectiveness reasons.,efficacy,dev
+the investigators were unable to recruit a sufficient number of participants,enrollment,dev
+The decision to terminate clinical development of lotiglipron is based on pharmacokinetic data from Phase 1 drug-drug-interaction studies and laboratory measurements of elevated transaminases in these Phase 1 studies as well as a Phase 2 study.,safety,dev
+due to loss of key personnel due to illness and sabbatical of thePI,operational,dev
+target number of subjects not reached,enrollment,dev
+Due to slow accrual,enrollment,holdout
+"Sponsor terminated the study due to non-safety reasons. Based on the data and the current competitive landscape, Sponsor made the decision to close the study.",business,dev
+The study did not meet its primary objective,efficacy,holdout
+Principal Investigator is deceased,operational,dev
+le Professeur Emmanuel POULET investigateur principal ayant quitté le Centre hospitalier Le Vinatier .,operational,holdout
+Company Decision,business,holdout
+"Blinded interim analysis Recommendation, submitted April 1, 2014, was early termination for futility.",efficacy,holdout
+Difficulty with enrollment,enrollment,dev
+lack of funds,funding,dev
+difficulty recruiting patients,enrollment,dev
+Planned interim analysis: no significant outcome differences between groups,efficacy,dev
+low accrual,enrollment,dev
+Research activity halted due to the Coronavirus Disease 2019 (COVID-19) pandemic. We were obliged to stop the in-person study in March 2020 due to the mandated lockdowns as a result of COVID.,covid19,holdout
+study not initiated,other,dev
+stopped prematurely,other,dev
+Withdrawn as researcher left before data collection could be completed,operational,holdout
+No participants enrolled,enrollment,dev
+This study was terminated by the Sponsor in December 2023 due to business considerations.,business,holdout
+departure of the person conducting the research,operational,holdout
+Logistical reasons (institutional reorganization of ambulatory surgery),operational,holdout
+Due to the company's development strategy adjustment,business,dev
+Difficulty recruiting patients,enrollment,dev
+PI left,operational,dev
+Company went out of business,business,dev
+Slow accrual,enrollment,dev
+Endoscopy services were suspended in March 2019 due to COVID-19 pandemic. Study was not restarted.,covid19,holdout
+Difficultly in enrolling,enrollment,holdout
+Technical difficulty with Endo-PAT machine,operational,holdout
+Study ALN-HSD-001 was terminated due to business reasons and changes in the development strategy of the product. No safety issues were found.,business,dev
+Lack of efficacy,efficacy,dev
+"Study has been halted after completing Stage 1, for corporate reasons. No future patients will be enrolled or treated.",business,dev
+Researchers' workload and the fact that they work at different institutions made it difficult to gather data.,operational,holdout
+Recruitment was not achieved as expected,enrollment,dev
+The study was early terminated due to slow and difficult recruitment,enrollment,dev
+Patient recruitment was not feasible.,enrollment,dev
+Low accrual,enrollment,dev
+Enrollment was not complete given logistical concerns that arose during the COVID-19 pandemic,covid19,dev
+No Inclusion potentiel,enrollment,dev
+COVID stopped clinical research trials and industry pulled funding,covid19,dev
+Due to the COVID pandemia the tubes of the treatments baths went wrong.,covid19,dev
+Only screenfail during inclusion period,enrollment,dev
+Difficulties in the inclusion and follow-up of patients,enrollment,dev
+Low Recruitment,enrollment,dev
+Business Reasons,business,holdout
+the study was closed early due to competing trials,other,dev
+"The study was not initiated, and no participants were enrolled.",enrollment,holdout
+Slow recruitment,enrollment,dev
+Recruitment difficulties,enrollment,dev
+Device was modified and no longer available to investigator,operational,holdout
+Low number of events contributing to primary outcome,other,holdout
+Insufficient accrual,enrollment,dev
+Investigator moved to another institution.,operational,holdout
+No participants were enrolled.,enrollment,holdout
+PI left institute,operational,dev
+Slower than expected enrollment,enrollment,holdout
+The Data Safety Monitoring Board determined that the serious adverse event rate was higher among patients awaiting enrollment in the home-based primary care intervention compared to those who had initiated home-based primary care.,safety,holdout
+The interim data analysis shows no significant difference between groups,efficacy,holdout
+terminated due to low enrollment rate,enrollment,dev
+we has selected a new candidate vaccine which is monovalent.,business,dev
+study not accruing,enrollment,holdout
+No funding,funding,dev
+No Accrual. PI left Institution,enrollment,dev
+The study was discontinued early due to poor recruitment (low enrollment rate),enrollment,holdout
+Recruitment difficulty,enrollment,dev
+Safety Implications,safety,dev
+unable to hire research staff,operational,dev
+The interest of potential centers is very limited.,operational,dev
+Sponsor decision to terminate study.,business,dev
+Terminated due to low enrollment.,enrollment,holdout
+Study terminated due to change in sponsorship,business,dev
+study sponsors withdrew support for the study drug.,business,holdout
+New sponsor's decision to pursue a redesigned clinical study,business,holdout
+Closed this protocol due to autoimmune toxicity.,safety,dev
+"Decision to terminate study was driven by results from preceding tiragolumab study (SKYSCRAPER-06;NCT04619797) \& sponsor's strategic priorities, not due to safety risks or quality reasons for any of molecules/combinations investigated in this study.",business,dev
+Sufficient evidence of efficacy not met. Discontinuation not based on any safety concerns.,efficacy,dev
+slow accrual,enrollment,dev
+"Based on various healthy authorities feedback on PAXLOVID submission, this study is no longer required.",operational,dev
+"Sponsor decision, not for safety reasons.",business,dev
+Lack of efficacy / adverse events,safety,dev
+Pfizer has made an internal business decision to terminate the B1791094 study. This decision was not due to safety concerns or requests from any regulatory authorities.,business,dev
+Study terminated due to low accrual.,enrollment,dev
+funding has ended and Covid has prevented us to perform followup assessment,covid19,dev
+Funding was withdrawn by sponsor.,funding,dev
+"Company decision, not safety related.",business,dev
+No enrollment. Unable to recruit due to lack of eligible patients.,enrollment,holdout
+Expected futility in reaching the primary endpoint,efficacy,dev
+Lack of benefit on efficacy,efficacy,holdout
+Lack of enrollment,enrollment,dev
+equipment difficulties,operational,holdout
+"On DSMB advice, trial recruitment has been halted for efficacy. F/U continues",efficacy,dev
+Study was terminated for business reasons; not due to safety or efficacy concerns,business,holdout
+The study was terminated due to enrollment challenges.,enrollment,dev
+Corporate strategic consideration,business,dev
+Unable to recruit participants,enrollment,dev
+Difficult to find recruit patients with oblique astigmatism,enrollment,dev
+Sponsor voluntarily terminated study,business,dev
+it's too slow to enroll suitable patients into this study,enrollment,holdout
+Felt not to show benefit over control per DMC and confirmed via futility analysis,efficacy,dev
+insufficient recruitment,enrollment,dev
+Change in clinical strategy,business,dev
+Study drug expired,operational,holdout
+enrolment difficulties,enrollment,holdout
+Adverse events reported with beta-blockers as primary therapy.,safety,holdout
+Study did not meet its primary efficacy endpoint.,efficacy,dev
+Decision after interims analysis,other,dev
+Patient population no longer available.,enrollment,dev
+"Our clinical trial NCT03241888 showed LNG-IUS had a better treatment efficacy than Megestrol Acetate (MA) alone. The median CR time for MA group, LNG-IUS group and MA plus LNG-IUS group was 7.0±0.3 months, 4.4±1.0 months and 5.7±1.2 months.",efficacy,holdout
+no grants,funding,dev
+Drug supply unavailable.,operational,dev
+Study terminated due to inadequate PK profile associated with the subcutaneous formulation.,other,dev
+terminated,other,dev
+Protocol's modifications requested by IRB weren't feasible to continue the study,operational,dev
+The clinical study was terminated prior to the start of Phase 2 following a business decision to discontinue further development of the vaccine.,business,dev
+Based on planned futility assessment,efficacy,holdout
+Stopped study due to pharmacy issues before treating patients,operational,holdout
+Loss of Funding,funding,dev
+The researcher quit the study,operational,dev
+"Aims of the study re-evaluated, did not justify allocation of resources.",business,dev
+Dose limiting toxicity,safety,holdout
+Study stopped because we could not recruit patients in the available time,enrollment,dev
+Insufficient clinical activity,efficacy,dev
+Measurement devices unavailable at this time.,operational,dev
+Departure of the investigator who was recruiting subjects,operational,dev
+Study was withdrawn prior to R\&D approval,operational,dev
+COVID erupted and change in policy making all visits throughout hospital telemedicine,covid19,holdout
+difficult recruitement,enrollment,dev
+Difficulty to keep children in randomly assigned groups.,operational,dev
+The study was not feasible.,other,dev
+The study was cancelled as the sponsor decided to reformulate the IP,business,dev
+Conflict with another study that was opened to recruitment,other,holdout
+PI requested.,other,dev
+insufficient patient recruitment,enrollment,dev
+Change in landscape of HPV treatment,other,dev
+The PI is relocating to another State/ another hospital,operational,dev
+Study is early terminated due to Limited efficacy demonstrated in the contRAst program does not support a suitable benefit/risk profile for otilimab as a potential treatment for RA. GSK has decided not to progress with regulatory submissions.,efficacy,dev
+Because of the impact of COVID-19 pandemic,covid19,holdout
+LTS15823 (long-term extension of the EFC15392 study) was stopped after protocol specified interim analysis for futility of the parent EFC15392 study met the prespecified stopping rule based on the primary outcome measure.,efficacy,holdout
+IRB administrative closure,operational,holdout
+funding and drug were withdrawn,funding,dev
+It was decided to discontinue the study due to insufficient recruitment.,enrollment,holdout
+Insufficient funding,funding,dev
+due to a lack of funding and human resources to carry out data collection,funding,dev
+Due to unmet accrual/randomization goals,enrollment,dev
+"Instruments necessary to continue project have been removed via medical center staff. Therefore, the project cannot continue until they have been replaced.",operational,dev
+PI retired and moved- funding sponsor contacted and Oked,operational,holdout
+Non Applicable clinical trial,other,holdout
+Decision to discontinue in light of new evidence demonstrating that the intervention in question is not effective.,efficacy,dev
+Slow recruitment. No safety concerns during this study.,enrollment,holdout
+No patients join,enrollment,dev
+Low recruitment,enrollment,dev
+PI returned to her home country of Japan,operational,dev
+"No patients were enrolled to this study since being open to enrollment. Due to changes in available therapies, there aren't enough people who will be eligible for the study. Therefore, the study was closed.",enrollment,dev
+Company decision,business,dev
+Monotherapy arm completed. Combination arm did not proceed (sponsor decision).,business,holdout
+Withdrawal of Clinical Trial due to Licensing Out,business,holdout
+Leadership determination,business,dev
+"Study-related difficulties faced with patient enrolment, no safety-related reasons",enrollment,dev
+Competing study,other,dev
+Sponsor Decision,business,dev
+"GanLee cancelled study -FDA Draft Guidance: ""Clinical Immunogenicity Considerations for Biosimilar \& Interchangeable Insulin Products"" released 11/25/2019",operational,dev
+"External to study controversy has arisen around safety of the product. Due to concerns raised by USCPSC and the AAP, the PI has terminated site participation.",safety,dev
+Failure of recruiting patients,enrollment,dev
+Corporate Decision,business,holdout
+Lack of funding,funding,dev
+Low probability of positive outcome,efficacy,dev
+"Novartis decided not to pursue further development of buparlisib program (assessment of moderate PFS benefit with know, but manageable, buparlisib profile).",business,holdout
+Due to financial issues,funding,holdout
+The study was terminated early because of significant efficacy results for the primary endpoint in favor of benazepril/amlodipine treatment.,efficacy,dev
+clomiphene citrate is no longer being considered as standard treatment for polycystic ovary syndrome,other,holdout
+DSMB report,other,holdout
+We could not enrole or recruite enough participants.,enrollment,dev
+The study was terminated by Sponsor and the decision was not due to any safety or efficacy reasons.,business,dev
+Company has ceased operations,business,dev
+Preliminary results indicate no significant difference in RMT pre- and post-tACS.,efficacy,dev
+Closed study. Study is retrospective in nature and never enrolled any subjects.,enrollment,dev
+Recruitment was at a standstill. We are currently preparing our results for publication.,enrollment,holdout
+"Trial terminated due to business decision, not based on any safety or efficacy concerns.",business,dev
+Departure of the PhD in charge of the study,operational,dev
+Sponsor decision due to lack of enrollment.,enrollment,dev
+Administratively complete.,other,dev
+Unavailable IT resources,operational,dev
+The trial was closed due to the changing efficacy of treatments for metastatic urothelial cancer.,other,dev
+lack of enrollment,enrollment,dev
+Principal Investigator left institution--no subjects completed the study,operational,dev
+CMC challenges,operational,holdout
+Study ran out of funding,funding,holdout
+Investigational product unavailable due to manufacturing issues,operational,dev
+Dysfonction of the device,operational,holdout
+Sponsor termination,business,holdout
+low accrual rate,enrollment,dev
+discontinued funding,funding,holdout
+Sponsor decision,business,dev
+Lack of patients,enrollment,dev
+Study was stopped due to business decision and lack of enrollment. There were no safety concerns.,enrollment,holdout
+"Study was stopped after careful review of product manufacturing needs and available resources. Decision reflects consideration of feasibility, enrollment challenges, and overall program goals.",enrollment,dev
+Withdrawn due to poor accrual/lack of funding,enrollment,dev
+The blood pressure did not decrease following furosemide administration,efficacy,dev
+insufficient enrollment,enrollment,dev
+Prematurely stopped after Independent Data Monitoring Committee (IDMC) evaluation for lack of efficacy.,efficacy,dev
+Because there were no responses,efficacy,holdout
+Did not obtain IND or IRB approval to initiate study.,operational,dev
+The trial was terminated because of deviations from the protocol.,operational,dev
+unable to enroll participants,enrollment,holdout
+departure of the principal investigator and nobody else was able to continue this study.,operational,dev
+per Slow Accrual,enrollment,dev
+Due to slow enrollment.,enrollment,dev
+COVID-19; safety concerns; funding,safety,dev
+Side effect can increase the risk of the research,safety,dev
+Incomplete data,operational,dev
+Difficulty recruiting and enrolling subjects.,enrollment,dev
+"Local IRB recommended IND exemption from FDA, study timeline not able to be met.",operational,dev
+Business Decision; no human safety concern; evaluating preclinical toxicology finding,business,dev
+Due to lack of recruitment and loss of the French principal investigator.,enrollment,dev
+"Based on the disclosed global research data on the same target drugs, the company has carefully considered and decided to terminate the project to optimize the existing research pipeline.",business,holdout
+Unrelated serious adverse events involving one of the proposed medications,safety,dev
+difficulty of inclusion,enrollment,holdout
+IRB is reviewing all studies at the institution and are on hold,operational,dev
+Study team is not moving forward with protocol,other,holdout
+Funding ended before enrollment,funding,dev
+Study stopped due to lack of efficacy.,efficacy,dev
+Funding unavailable.,funding,dev
+Trial Logistics,operational,dev
+Pilot study not necessary as new data has become available.,other,dev
+Withdrawn \[COVID restrictions prevent patient enrollment or treatment. Clinical Trial facility is being closed due to viral limitations and loss of staff to perform\],covid19,dev
+No subjects enrolled.,enrollment,dev
+After review of safety events and have decided that further dose escalation of MEDI-507 as a single agent is not feasible.,safety,holdout
+The study was terminated early due to the inability to recruit the planned number of patients,enrollment,dev
+no enrollment,enrollment,dev
+The pilot study demonsttated some new concerns about methodology. So we decided to suspended temporarily to added new settings to study design.,operational,holdout
+study do not start due to concurrential trial,other,holdout
+"Study was terminated due to lack of efficacy, as a result, the stability program for the drug product was discontinued",efficacy,holdout
+Failure to recruit sufficient numbers due to the pandemic,covid19,dev
+Study did not start due to investigator time constraints,operational,dev
+Investigator found that a new study drug that is FDA approved would be superior to melatonin,other,dev
+Suspended pending internal review/direction of the company's focus. No sites ever engaged or collected data.,business,holdout
+Logistic reasons associated with the FDA-imposed clinical hold.,operational,dev
+occurrence of scientific risk,other,dev
+There was no resources to complete the study at this time,operational,holdout
+"As per Cancer Therapy Evaluation Program (CTEP), this protocol has only enrolled one participant and it is unlikely that the study will be able to be completed successfully. CTEP slated the protocol to be administratively closed.",enrollment,dev
+Due to interim analysis' results and definitions fixed in protocol,other,dev
+"ViewRay (funding agency) has filed under Chapter 11, U.S. Bankruptcy Code. ViewRay's clinical research support is paused and studies will not be paid directly by ViewRay. As such, the sponsor has closed the study without enrolling participants.",funding,dev
+"3 patients enrolled, no meaningful repigmentation observed. Recruitment halted.",efficacy,dev
+Delayed start due to technical problems as well as the covid pandemic. Decision of the investigator,covid19,dev
+Terminated due to COVID-19,covid19,dev
+Low enrollment and Futility as determined by Amgen's Carfilzomib NASCR program.,efficacy,dev
+was not possible to measure LBP levels because we cannot found the kit,operational,holdout
+Failure of comparison group to provide adequate comparison and appropriate comparison,operational,dev
+The study was prematurely terminated due to difficulties in recruitment.,enrollment,dev
+COVID-19,covid19,holdout
+Terminated due to slow accrual.,enrollment,dev
+An alternative smoking cessation study received funding and will be completed instead,other,dev
+The study was terminated on 26 February 2013. Risk-benefit assessment is no longer positive and does not support further development,safety,dev
+for business reasons,business,dev
+started a NIH study that is competing for same subjects,other,holdout
+none participant included,enrollment,dev
+The study was terminated as both investigators left the institution.,operational,dev
+funding issues,funding,holdout
+Study design changed for recruitment purposes; no participants enrolled,enrollment,dev
+Difficult patient enrollment,enrollment,dev
+The study stopped because of delays in the development of the smartphone app intervention,operational,dev
+PI left institution,operational,holdout
+Company/sponsor business decision; not due to or related to any safety concerns,business,dev
+Low accrual rate,enrollment,dev
+The study was terminated due to loss of study staff and inability to recruit patients during COVID 19,covid19,dev
+Due to positive preliminary results from other palifermin studies.,efficacy,dev
+the number of patients was not sufficient to support continuation of the study,enrollment,dev
+lack of patients,enrollment,dev
+Early study termination due to insufficient efficacy.,efficacy,dev
+Insufficient Enrollment,enrollment,holdout
+Emerging clinical data evaluated by Pfizer and shared with regulatory authorities indicates that the risk profile of voxelotor in people with SCD exceeds the benefits observed in previously generated global research and requires further assessment.,safety,holdout
+loss of interest before enrolment started,enrollment,dev
+Our PI left our institutions as we could not longer continue.,operational,dev
+lack of inclusion,enrollment,holdout
+See Detailed Description,other,dev
+It was not possible to continue recruiting due to SARSCov2 pandemia. Results obtained at that time were already published,covid19,dev
+Abandoned,other,holdout
+Sponsor discontinued funding due to higher than anticipated manufacturer costs,funding,dev
+(Expected) side effects,safety,dev
+Terminated due to inadequate enrollment,enrollment,dev
+"Variety of issues, including imminent retirement of principal investigator.",operational,dev
+See termination reason in detailed description.,other,dev
+"Low enrollment, unable to power adequately",enrollment,holdout
+Development program terminated,business,dev
+Poor accrual,enrollment,dev
+PI's add. responsibilities and time commitment prevent him from completing trial,operational,dev
+Failure to recruit,enrollment,dev
+Study terminated by sponsor due to low enrollment.,enrollment,dev
+"Lack of adequate accrual - single enrolled patient was immediately lost to follow-up despite many, many attempts at re-engagement and vigorous clinical recruiting of other potential participants.",enrollment,holdout
+Principal Investigators no longer in business,operational,dev
+slow enrollment,enrollment,dev
+Early termination leading to no patients enrolled in cohort B.,enrollment,holdout
+Lack of resources and Covid-19,covid19,holdout
+Unable to recruit adequate numbers of participants to answer the research question.,enrollment,holdout
+Poor subject enrollment,enrollment,dev
+This study does not qualify as a clinical trial under current NIH guidelines.,other,dev
+terminated due to failure to enroll patients after two years of approval,enrollment,dev
+COVID-19 pandemic introduced a confusion bias,covid19,dev
+Change in strategy.,business,holdout
+Study halted due to adverse events,safety,holdout
+The investigators decided not to proceed with this study,other,dev
+This study was terminated due to low participant enrollment.,enrollment,dev
+Per source documents the study was terminated well in advance of targeted enrollment. A method for the analysis of insulin and proinsulin samples was never fully developed and validated. Study terminated upon expiration of IRB approval,operational,dev
+Recruitment Issues,enrollment,dev
+PI no longer affiliated with institution; only 2 subjects enrolled,enrollment,dev
+Continued recruitment of study participants was not feasible,enrollment,dev
+"The field has changed, and we have decided to develop a PrEP program.",other,dev
+The study was terminated by the sponsor for reasons unrelated to safety.,business,holdout
+Protocol study design was re-done in collaboration with CMS,operational,dev
+No patients enrolled in study,enrollment,dev
+Required contrast media (Vasovist) withdrawn from market,operational,dev
+The study was suspended after interim analysis to confirm reasonability of further investigation of the population,other,holdout
+,not_stated,dev
+ ,not_stated,holdout
+  ,not_stated,dev
+	,not_stated,holdout
+   ,not_stated,dev
+,not_stated,dev
+ ,not_stated,dev
+"
+",not_stated,holdout
+  ,not_stated,dev
+    ,not_stated,holdout
