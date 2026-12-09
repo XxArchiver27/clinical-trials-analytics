@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from urllib.parse import unquote, urlparse
+import os
 
 import pytest
-from conftest import TEST_DB, derive_test_dsn
+from dbtest import TEST_DB, derive_test_dsn, dsn_dbname
 
 from clinical_trials import config
 
@@ -18,7 +18,7 @@ def test_derive_test_dsn_socket_and_tcp():
 
 
 @pytest.mark.postgres
-def test_local_postgres_tests_use_isolated_database(pg_test_redirect):
-    if not pg_test_redirect:
-        pytest.skip("PG_DSN provided by the environment (CI)")
-    assert unquote(urlparse(config.pg_dsn()).path.lstrip("/")) == TEST_DB
+def test_postgres_tests_use_isolated_database(pg_test_redirect):
+    if os.environ.get("CI"):
+        pytest.skip("CI uses its own disposable database")
+    assert dsn_dbname(config.pg_dsn()) == TEST_DB

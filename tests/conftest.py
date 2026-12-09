@@ -2,10 +2,13 @@
 
 Tests marked `postgres` reload the `raw` schema (`ingest.run --mode fixtures`), so they must
 never run against the real local database that holds the full registry snapshot and the dbt
-marts. Locally (`PG_DSN` not set) the session therefore redirects `PG_DSN` to a separate
-database, `clinical_trials_test`, on the same pgserver instance; it is created on demand and
-the environment is restored afterwards. In CI `PG_DSN` is set and points at a disposable
-service container, so it is left unchanged.
+marts. The session fixture `pg_test_redirect` therefore enforces:
+
+- `PG_DSN` unset (local pgserver): redirect `PG_DSN` to database `clinical_trials_test` on the
+  same server (created on demand) for the session, then unset it again.
+- `PG_DSN` set and `CI` set: kept unchanged; CI's database is a disposable service container.
+- `PG_DSN` set, `CI` unset: allowed only if it already names `clinical_trials_test`; otherwise
+  the run is aborted before anything touches the database.
 
 Everything resolves the DSN through `config.pg_dsn()` at call time, so the redirect applies.
 """
@@ -13,36 +16,39 @@ Everything resolves the DSN through `config.pg_dsn()` at call time, so the redir
 from __future__ import annotations
 
 import os
-from urllib.parse import quote, urlparse, urlunparse
 
 import psycopg
 import pytest
-
-TEST_DB = "clinical_trials_test"
-
-
-def derive_test_dsn(dsn: str, dbname: str = TEST_DB) -> str:
-    """The same server as `dsn` (socket or TCP), but database `dbname`."""
-    u = urlparse(dsn)
-    return urlunparse(u._replace(path="/" + quote(dbname)))
+from dbtest import TEST_DB, derive_test_dsn, dsn_dbname
+from psycopg import sql
 
 
 def _ensure_database(dsn: str, dbname: str) -> None:
     with psycopg.connect(dsn, autocommit=True) as conn:
         exists = conn.execute("SELECT 1 FROM pg_database WHERE datname = %s", [dbname]).fetchone()
-        if not exists:
-            conn.execute(f'CREATE DATABASE "{dbname}"')
+        if exists:
+            return
+        try:
+            conn.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(dbname)))
+        except psycopg.errors.DuplicateDatabase:  # created concurrently (e.g. pytest-xdist)
+            pass
 
 
 @pytest.fixture(scope="session", autouse=True)
 def pg_test_redirect(request):
-    """Point `postgres`-marked tests at `clinical_trials_test` unless PG_DSN is preset.
-
-    Yields True when redirected (local run), False when the environment's PG_DSN is kept.
-    """
-    if os.environ.get("PG_DSN") or not any(
-        item.get_closest_marker("postgres") for item in request.session.items
-    ):
+    """Yield True when redirected to the test database, False otherwise."""
+    if not any(item.get_closest_marker("postgres") for item in request.session.items):
+        yield False
+        return
+    preset = os.environ.get("PG_DSN")
+    if preset:
+        if not os.environ.get("CI") and dsn_dbname(preset) != TEST_DB:
+            pytest.exit(
+                f"PG_DSN points at database {dsn_dbname(preset)!r}, not {TEST_DB!r}; refusing to "
+                "run postgres tests against it (they reload raw.*). Unset PG_DSN to use the "
+                "isolated local test database.",
+                returncode=2,
+            )
         yield False
         return
     from clinical_trials import config
@@ -53,4 +59,6 @@ def pg_test_redirect(request):
     try:
         yield True
     finally:
-        del os.environ["PG_DSN"]
+        # PG_DSN was unset before this fixture (the other branches returned), so restoring
+        # the original environment means removing it again.
+        os.environ.pop("PG_DSN", None)
