@@ -1,0 +1,494 @@
+{
+  "headline": {
+    "adjusted_or": "3,08",
+    "area_other_share": "24%",
+    "classifier_accuracy": "97%",
+    "efficacy_share": "5,0%",
+    "enrollment_share": "32,8%",
+    "gini_catboost": "0,30",
+    "gini_leaky": "0,72",
+    "gini_scorecard": "0,28",
+    "median_delay_days": "655",
+    "n_interventional": "469 656",
+    "n_studies": "615 411",
+    "no_results_share": "76,0%",
+    "other_reason_share": "21,7%",
+    "psi": "0,11",
+    "safety_share": "3,7%",
+    "stopped_share": "14,4%",
+    "stopped_share_ci": "14,3%–14,5%",
+    "top_stop_reason": "набор участников",
+    "top_stop_reason_share": "32,8%"
+  },
+  "headline_memo": {
+    "keys": [
+      "n_studies",
+      "stopped_share",
+      "enrollment_share",
+      "gini_scorecard",
+      "no_results_share",
+      "adjusted_or"
+    ]
+  },
+  "landscape": {
+    "by_area_top": [
+      {
+        "area": "онкология",
+        "n_final": 49933,
+        "n_stopped": 12474,
+        "share_stopped": {
+          "high": 0.253631,
+          "low": 0.246037,
+          "value": 0.249815
+        }
+      },
+      {
+        "area": "психические расстройства",
+        "n_final": 25749,
+        "n_stopped": 2923,
+        "share_stopped": {
+          "high": 0.117451,
+          "low": 0.109702,
+          "value": 0.113519
+        }
+      },
+      {
+        "area": "сердечно-сосудистые",
+        "n_final": 25625,
+        "n_stopped": 4049,
+        "share_stopped": {
+          "high": 0.162527,
+          "low": 0.153595,
+          "value": 0.15801
+        }
+      },
+      {
+        "area": "инфекции",
+        "n_final": 23425,
+        "n_stopped": 3103,
+        "share_stopped": {
+          "high": 0.136867,
+          "low": 0.128184,
+          "value": 0.132465
+        }
+      },
+      {
+        "area": "эндокринные и обменные",
+        "n_final": 22171,
+        "n_stopped": 2124,
+        "share_stopped": {
+          "high": 0.099745,
+          "low": 0.091996,
+          "value": 0.095801
+        }
+      },
+      {
+        "area": "нервная система",
+        "n_final": 19414,
+        "n_stopped": 2876,
+        "share_stopped": {
+          "high": 0.153207,
+          "low": 0.143213,
+          "value": 0.148141
+        }
+      },
+      {
+        "area": "симптомы и патологические состояния",
+        "n_final": 14019,
+        "n_stopped": 1493,
+        "share_stopped": {
+          "high": 0.111713,
+          "low": 0.101499,
+          "value": 0.106498
+        }
+      },
+      {
+        "area": "органы дыхания",
+        "n_final": 9641,
+        "n_stopped": 1325,
+        "share_stopped": {
+          "high": 0.144451,
+          "low": 0.130705,
+          "value": 0.137434
+        }
+      },
+      {
+        "area": "мочеполовая система",
+        "n_final": 8105,
+        "n_stopped": 1224,
+        "share_stopped": {
+          "high": 0.158978,
+          "low": 0.143388,
+          "value": 0.151018
+        }
+      },
+      {
+        "area": "опорно-двигательный аппарат",
+        "n_final": 6915,
+        "n_stopped": 837,
+        "share_stopped": {
+          "high": 0.12894,
+          "low": 0.113563,
+          "value": 0.121041
+        }
+      }
+    ],
+    "n_final_interventional": 308663,
+    "n_interventional": 469656,
+    "n_stopped_interventional": 44394,
+    "n_studies": 615411,
+    "n_with_locations": 554084,
+    "peak_start_year": 2026,
+    "share_area_other": {
+      "value": 0.23925
+    },
+    "share_country_us": 0.356782,
+    "share_stopped_final": {
+      "high": 0.145069,
+      "low": 0.142593,
+      "value": 0.143827
+    },
+    "snapshot_date": "2026-12-09"
+  },
+  "results_reporting": {
+    "adjusted_or_industry_vs_other": {
+      "high": 3.162392,
+      "low": 3.006285,
+      "value": 3.083351
+    },
+    "by_sponsor_class": {
+      "FED": {
+        "n": 2934,
+        "share_without_results": {
+          "high": 0.497983,
+          "low": 0.461852,
+          "value": 0.479891
+        }
+      },
+      "INDUSTRY": {
+        "n": 76676,
+        "share_without_results": {
+          "high": 0.619705,
+          "low": 0.612821,
+          "value": 0.616268
+        }
+      },
+      "NETWORK": {
+        "n": 2144,
+        "share_without_results": {
+          "high": 0.729165,
+          "low": 0.690792,
+          "value": 0.710354
+        }
+      },
+      "NIH": {
+        "n": 5696,
+        "share_without_results": {
+          "high": 0.711555,
+          "low": 0.687755,
+          "value": 0.699789
+        }
+      },
+      "OTHER": {
+        "n": 171084,
+        "share_without_results": {
+          "high": 0.827251,
+          "low": 0.823654,
+          "value": 0.82546
+        }
+      },
+      "OTHER_GOV": {
+        "n": 5412,
+        "share_without_results": {
+          "high": 0.966888,
+          "low": 0.956699,
+          "value": 0.962121
+        }
+      }
+    },
+    "crude_or_industry_vs_other": {
+      "high": 3.264624,
+      "low": 3.133835,
+      "value": 3.198561
+    },
+    "median_citations_with_publication": 98.0,
+    "median_results_delay_days": 655.0,
+    "median_results_delay_days_industry": 661.0,
+    "median_results_delay_days_other": 649.0,
+    "n_completed": 264269,
+    "n_model": 209933,
+    "n_negative_delay": 189,
+    "n_with_publication": 23955,
+    "share_completed_without_results": {
+      "high": 0.761562,
+      "low": 0.758306,
+      "value": 0.759938
+    },
+    "share_completed_without_results_2008_2024": {
+      "high": 0.725369,
+      "low": 0.721542,
+      "value": 0.723459
+    },
+    "share_publication_given_no_results": {
+      "high": 0.082908,
+      "low": 0.080512,
+      "value": 0.081702
+    },
+    "share_publication_given_results": {
+      "high": 0.121503,
+      "low": 0.116465,
+      "value": 0.118961
+    },
+    "share_results_within_year": {
+      "high": 0.110226,
+      "low": 0.10539,
+      "value": 0.107784
+    }
+  },
+  "risk_model": {
+    "all_coefficients_negative": true,
+    "base_rate_test": 0.189575,
+    "base_rate_train": 0.181188,
+    "calibration_ece": 0.031579,
+    "calibration_ece_catboost": 0.022401,
+    "catboost_iterations": 179,
+    "gini_catboost_test": 0.302707,
+    "gini_catboost_test_ci": [
+      0.290186,
+      0.313853
+    ],
+    "gini_catboost_test_no_year": 0.296388,
+    "gini_scorecard_test": 0.284341,
+    "gini_scorecard_test_ci": [
+      0.271796,
+      0.296319
+    ],
+    "gini_scorecard_test_no_year": 0.280982,
+    "gini_with_leaky_test": 0.715568,
+    "iv_values": {
+      "allocation": 0.026996,
+      "area": 0.105906,
+      "intervention_types": 0.079688,
+      "lead_sponsor_class": 0.023777,
+      "masking": 0.026215,
+      "n_conditions": 0.003013,
+      "n_interventions": 0.005959,
+      "phase_group": 0.050856,
+      "primary_purpose": 0.056974,
+      "registration_year": 0.011488,
+      "sponsor_prior_studies": 0.001442
+    },
+    "n_test": 42706,
+    "n_train": 49468,
+    "psi_train_test": 0.112507,
+    "psi_train_test_no_year": 0.003524,
+    "top_iv_features": [
+      "area",
+      "intervention_types",
+      "primary_purpose",
+      "phase_group",
+      "allocation"
+    ]
+  },
+  "why_stopped": {
+    "classifier_holdout_accuracy": 0.97,
+    "classifier_holdout_accuracy_ci": {
+      "high": 0.989745,
+      "low": 0.915481,
+      "value": 0.97
+    },
+    "classifier_holdout_n": 100,
+    "covid_peak_year": 2020,
+    "covid_share_by_year": {
+      "2015": {
+        "high": 0.004555,
+        "low": 0.000344,
+        "value": 0.001252
+      },
+      "2016": {
+        "high": 0.003243,
+        "low": 0.000101,
+        "value": 0.000574
+      },
+      "2017": {
+        "high": 0.004484,
+        "low": 0.00052,
+        "value": 0.001528
+      },
+      "2018": {
+        "high": 0.008577,
+        "low": 0.002539,
+        "value": 0.004671
+      },
+      "2019": {
+        "high": 0.03698,
+        "low": 0.022935,
+        "value": 0.029148
+      },
+      "2020": {
+        "high": 0.253168,
+        "low": 0.221704,
+        "value": 0.237077
+      },
+      "2021": {
+        "high": 0.196403,
+        "low": 0.167721,
+        "value": 0.181622
+      },
+      "2022": {
+        "high": 0.143742,
+        "low": 0.119673,
+        "value": 0.13124
+      },
+      "2023": {
+        "high": 0.083248,
+        "low": 0.064375,
+        "value": 0.073254
+      },
+      "2024": {
+        "high": 0.039777,
+        "low": 0.026394,
+        "value": 0.032424
+      },
+      "2025": {
+        "high": 0.022397,
+        "low": 0.012051,
+        "value": 0.016442
+      },
+      "2026": {
+        "high": 0.019975,
+        "low": 0.008423,
+        "value": 0.012987
+      }
+    },
+    "n_stopped_interventional": 44394,
+    "n_with_reason": 39680,
+    "share_by_category": {
+      "business": {
+        "high": 0.121409,
+        "low": 0.115056,
+        "value": 0.118196
+      },
+      "covid19": {
+        "high": 0.053499,
+        "low": 0.049158,
+        "value": 0.051285
+      },
+      "efficacy": {
+        "high": 0.052445,
+        "low": 0.048146,
+        "value": 0.050252
+      },
+      "enrollment": {
+        "high": 0.33218,
+        "low": 0.322945,
+        "value": 0.327545
+      },
+      "funding": {
+        "high": 0.073792,
+        "low": 0.06873,
+        "value": 0.07122
+      },
+      "operational": {
+        "high": 0.130176,
+        "low": 0.123626,
+        "value": 0.126865
+      },
+      "other": {
+        "high": 0.221424,
+        "low": 0.213308,
+        "value": 0.217339
+      },
+      "safety": {
+        "high": 0.039208,
+        "low": 0.035478,
+        "value": 0.037298
+      }
+    },
+    "share_by_sponsor_industry": {
+      "business": {
+        "high": 0.334717,
+        "low": 0.317848,
+        "value": 0.326226
+      },
+      "covid19": {
+        "high": 0.030394,
+        "low": 0.024522,
+        "value": 0.027305
+      },
+      "efficacy": {
+        "high": 0.09667,
+        "low": 0.086301,
+        "value": 0.091353
+      },
+      "enrollment": {
+        "high": 0.196856,
+        "low": 0.182748,
+        "value": 0.189702
+      },
+      "funding": {
+        "high": 0.020231,
+        "low": 0.015477,
+        "value": 0.017698
+      },
+      "operational": {
+        "high": 0.072594,
+        "low": 0.063536,
+        "value": 0.067925
+      },
+      "other": {
+        "high": 0.217946,
+        "low": 0.203277,
+        "value": 0.210517
+      },
+      "safety": {
+        "high": 0.073983,
+        "low": 0.064843,
+        "value": 0.069274
+      }
+    },
+    "share_by_sponsor_other": {
+      "business": {
+        "high": 0.031224,
+        "low": 0.027131,
+        "value": 0.029108
+      },
+      "covid19": {
+        "high": 0.065152,
+        "low": 0.059274,
+        "value": 0.062148
+      },
+      "efficacy": {
+        "high": 0.033973,
+        "low": 0.029702,
+        "value": 0.031768
+      },
+      "enrollment": {
+        "high": 0.391861,
+        "low": 0.380013,
+        "value": 0.38592
+      },
+      "funding": {
+        "high": 0.100466,
+        "low": 0.093269,
+        "value": 0.096808
+      },
+      "operational": {
+        "high": 0.154526,
+        "low": 0.145832,
+        "value": 0.150127
+      },
+      "other": {
+        "high": 0.226273,
+        "low": 0.216172,
+        "value": 0.221181
+      },
+      "safety": {
+        "high": 0.024833,
+        "low": 0.021187,
+        "value": 0.022939
+      }
+    },
+    "share_with_reason": 0.893814
+  }
+}

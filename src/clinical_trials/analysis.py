@@ -102,3 +102,26 @@ def record(section: str, **values: Any) -> dict:
     data.setdefault(section, {}).update(_plain(values))
     FINDINGS.write_text(json.dumps(data, ensure_ascii=False, indent=2, sort_keys=True))
     return data[section]
+
+
+def wilson(k: int, n: int, alpha: float = 0.05) -> dict[str, float]:
+    """Share k/n with a Wilson (1 - alpha) interval, as {"value", "low", "high"}."""
+    from statsmodels.stats.proportion import proportion_confint
+
+    low, high = proportion_confint(int(k), int(n), alpha=alpha, method="wilson")
+    return {"value": k / n, "low": float(low), "high": float(high)}
+
+
+def ru_int(v: float) -> str:
+    """Integer with a space as the thousands separator: 615411 -> '615 411'."""
+    return f"{round(float(v)):,}".replace(",", " ")
+
+
+def ru_num(v: float, digits: int = 1) -> str:
+    """Number with a decimal comma: 0.283 -> '0,3'."""
+    return f"{v:,.{digits}f}".replace(",", " ").replace(".", ",")
+
+
+def ru_pct(v: float, digits: int = 1) -> str:
+    """Share as a percentage with a decimal comma: 0.1442 -> '14,4%'."""
+    return f"{ru_num(v * 100, digits)}%"
