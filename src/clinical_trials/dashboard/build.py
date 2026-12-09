@@ -30,7 +30,10 @@ CATEGORIES = (
 RESULTS_WINDOW = (2008, 2024)  # completion years of the headline "no results" share
 SIZE_LIMIT = 5_000_000
 
-_YEAR = f"coalesce(least(greatest(s.start_year, {YEAR_MIN}), {YEAR_MAX}), {YEAR_NONE})"
+_YEAR = (
+    f"case when s.start_year is null then {YEAR_NONE} "
+    f"else least(greatest(s.start_year, {YEAR_MIN}), {YEAR_MAX}) end"
+)
 _SPONSOR = (
     "case when s.lead_sponsor_class in ('INDUSTRY','OTHER','NIH','OTHER_GOV','NETWORK','FED') "
     "then s.lead_sponsor_class else 'UNKNOWN' end"

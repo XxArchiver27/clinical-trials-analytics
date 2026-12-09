@@ -36,6 +36,7 @@ h3 { font-size: 15px; margin: 0 0 2px; }
 a { color: var(--accent); }
 .filters { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: end; margin: 14px 0 6px;
   padding: 10px 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+.filters label.chk { flex-direction: row; align-items: center; color: var(--text); font-size: 13px; padding-bottom: 6px; }
 .filters label { display: flex; flex-direction: column; font-size: 12px; color: var(--text-2); gap: 2px; }
 select, button { font: inherit; font-size: 14px; color: var(--text); background: var(--surface);
   border: 1px solid var(--border); border-radius: 6px; padding: 5px 8px; max-width: 100%; }
@@ -79,6 +80,7 @@ footer { color: var(--text-2); font-size: 13px; padding: 16px 0 32px; border-top
   <label>Тип спонсора<select id="f-sponsor"></select></label>
   <label>Год старта: с<select id="f-y0"></select></label>
   <label>по<select id="f-y1"></select></label>
+  <label class="chk"><span><input type="checkbox" id="f-undated" checked> включать исследования без даты старта</span></label>
   <button type="button" id="f-reset">Сбросить</button>
 </form>
 <div id="status" role="status" aria-live="polite">Загрузка данных…</div>
@@ -151,13 +153,25 @@ const SLOT = {
 };
 const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const colour = (kind, key) => css(SLOT[kind][key] ? "--c" + SLOT[kind][key] : "--grey");
+const tile = (v, l) => { // плитка показателя; текст только через textContent
+  const d = document.createElement("div"), a = document.createElement("div"), b = document.createElement("div");
+  d.className = "tile"; a.className = "v"; b.className = "l"; a.textContent = v; b.textContent = l; d.append(a, b); return d;
+};
 const NEUTRAL_BLUE = () => css("--c1"), STOP_ORANGE = () => css("--c2");
 const fmtI = (n) => Math.round(n).toLocaleString("ru-RU");
 const fmtP = (v, d = 1) => (v * 100).toFixed(d).replace(".", ",") + "%";
 const yl = (y) => (y === 1997 ? "нет даты" : y === 1998 ? "до 1999" : y === 2027 ? "2027+" : String(y));
+const narrow = () => window.innerWidth < 600;
+const wrap = (s, n = 17) => { // перенос длинных подписей осей на узких экранах
+  if (!narrow()) return s;
+  const out = []; let line = "";
+  s.split(" ").forEach((w) => { if (line && (line + " " + w).length > n) { out.push(line); line = w; } else line = line ? line + " " + w : w; });
+  return out.concat(line).join("<br>");
+};
+const rowH = () => (narrow() ? 40 : 28);
 const MIN_N = 30; // меньше этого знаменателя долю не показываем
 let D = {}, K = {};
-const st = { area: "", phase: "", sponsor: "", y0: 1997, y1: 2027, tab: "overview", split: "sponsor", dim: "area", trend: "all" };
+const st = { area: "", phase: "", sponsor: "", y0: 1998, y1: 2027, und: true, tab: "overview", split: "sponsor", dim: "area", trend: "all" };
 
 function wilson(k, n) {
   const z = 1.96, p = k / n, d = 1 + z * z / n, c = p + z * z / (2 * n);
@@ -170,7 +184,7 @@ function pick(c) { // индексы строк куба, прошедших ф�
   const s = st.sponsor === "" ? -1 : c.dims.sponsor.indexOf(st.sponsor);
   const out = [];
   for (let i = 0; i < c.y.length; i++) {
-    if (c.y[i] < st.y0 || c.y[i] > st.y1) continue;
+    if (c.y[i] === 1997 ? !st.und : c.y[i] < st.y0 || c.y[i] > st.y1) continue;
     if ((a >= 0 && c.a[i] !== a) || (p >= 0 && c.p[i] !== p) || (s >= 0 && c.s[i] !== s)) continue;
     out.push(i);
   }
@@ -250,18 +264,18 @@ function shareBars(f, items, xTitle, what) {
   const rows = items.filter((d) => d.n >= MIN_N).map((d) => Object.assign({ w: wilson(d.k, d.n) }, d))
     .sort((a, b) => b.w.v - a.w.v);
   if (!rows.length) return empty(f, "В выбранном срезе слишком мало исследований (знаменатель меньше " + MIN_N + ").");
-  const y = rows.map((d) => d.label), x = rows.map((d) => d.w.v * 100);
+  const y = rows.map((d) => wrap(d.label)), x = rows.map((d) => d.w.v * 100);
   const hover = rows.map((d) => "<b>" + d.label + "</b><br>" + what + ": <b>" + fmtP(d.w.v) + "</b> (" + fmtI(d.k) + " из " +
     fmtI(d.n) + ")<br>95% ДИ " + fmtP(d.w.lo) + "–" + fmtP(d.w.hi));
   const bar = { type: "bar", orientation: "h", x, y, hovertext: hover, hoverinfo: "text", showlegend: false,
     marker: { color: rows.map((d) => d.color), line: { color: css("--surface"), width: 1 } },
     error_x: { type: "data", symmetric: false, array: rows.map((d) => (d.w.hi - d.w.v) * 100),
       arrayminus: rows.map((d) => (d.w.v - d.w.lo) * 100), color: css("--text-2"), thickness: 1, width: 3 } };
-  const lab = { type: "scatter", mode: "text", x: rows.map((d) => d.w.hi * 100), y, text: rows.map((d) => fmtP(d.w.v)),
+  const lab = { type: "scatter", mode: "text", x: rows.map((d) => d.w.hi * 100), y, text: rows.map((d) => "\u2002" + fmtP(d.w.v)),
     textposition: "middle right", textfont: { color: css("--text"), size: 12 }, hoverinfo: "skip", showlegend: false, cliponaxis: false };
   const max = Math.max(...rows.map((d) => d.w.hi * 100));
-  draw(f, [bar, lab], layout({ height: 70 + rows.length * 28, margin: { l: 8, r: 36, t: 8, b: 8 },
-    xaxis: { title: { text: xTitle, font: { size: 12 } }, ticksuffix: "%", range: [0, max * 1.2], rangemode: "tozero" },
+  draw(f, [bar, lab], layout({ height: 70 + rows.length * rowH(), margin: { l: 8, r: 40, t: 8, b: 8 },
+    xaxis: { title: { text: narrow() ? "Доля, %" : xTitle, font: { size: 12 } }, ticksuffix: "%", range: [0, max * 1.2], rangemode: "tozero" },
     yaxis: { autorange: "reversed", ticks: "" } }), "");
   setTable(f, ["Группа", "Всего", "Из них", "Доля", "95% ДИ"],
     rows.map((d) => [d.label, fmtI(d.n), fmtI(d.k), fmtP(d.w.v), fmtP(d.w.lo) + "–" + fmtP(d.w.hi)]));
@@ -294,13 +308,13 @@ function renderOverview() {
   const h = K.headline, c = D.area_year, rows = pick(c);
   const tot = rows.reduce((s, i) => s + c.n[i], 0);
   $("#status").textContent = "Выбрано фильтрами: " + fmtI(tot) + " исследований из " + h.n_studies + ".";
-  const tile = (v, l) => '<div class="tile"><div class="v">' + v + '</div><div class="l">' + l + "</div></div>";
-  $("#tiles-overview").innerHTML = tile(h.n_studies, "исследований в реестре на срез (весь реестр)") +
-    tile(h.n_interventional, "интервенционных исследований") +
-    tile(h.stopped_share, "остановлено среди итоговых интервенционных (95% ДИ " + h.stopped_share_ci + ")") +
-    tile(h.no_results_share, "завершённых в 2008–2024 без результатов в реестре (95% ДИ " + h.no_results_share_ci + ")");
+  $("#tiles-overview").replaceChildren(
+    tile(h.n_studies, "исследований в реестре на срез (весь реестр, без учёта фильтров)"),
+    tile(h.n_interventional, "интервенционных исследований (весь реестр, без учёта фильтров)"),
+    tile(h.stopped_share, "остановлено среди итоговых интервенционных, весь реестр, без учёта фильтров (95% ДИ " + h.stopped_share_ci + ")"),
+    tile(h.no_results_share, "завершённых в 2008–2024 без результатов в реестре, весь реестр, без учёта фильтров (95% ДИ " + h.no_results_share_ci + ")"));
   // исследования по годам старта, столбцы по исходу
-  let f = frame("c-years", "Исследования по году старта и исходу", "Число исследований, шт. Фильтры применены; «нет даты» — старт не указан; 2027+ — запланированные.");
+  let f = frame("c-years", "Исследования по году старта и исходу", "Число исследований, шт. Фильтры применены; «до 1999» — старт раньше 1999 года; «нет даты» — старт не указан (флажок в фильтрах); 2027+ — запланированные.");
   const g = group(c, rows, "y", ["n", "n_completed", "n_stopped", "n_active"]);
   const ys = [...g.keys()].sort((a, b) => a - b), x = ys.map(yl);
   const series = [["completed", (o) => o.n_completed], ["stopped", (o) => o.n_stopped], ["active", (o) => o.n_active],
@@ -317,10 +331,10 @@ function renderOverview() {
   // по областям
   f = frame("c-areas", "Исследования по областям", "Число исследований, шт. Область определена по терапевтической категории условий.");
   const ga = group(c, rows, "a", ["n"]), ak = [...ga.keys()].sort((a, b) => ga.get(b).n - ga.get(a).n);
-  const y = ak.map((k) => c.dims.area[k]), xv = ak.map((k) => ga.get(k).n);
+  const y = ak.map((k) => wrap(c.dims.area[k])), xv = ak.map((k) => ga.get(k).n);
   draw(f, [{ type: "bar", orientation: "h", x: xv, y, text: xv.map(fmtI), textposition: "outside", cliponaxis: false, textfont: { color: css("--text"), size: 12 },
-    marker: { color: NEUTRAL_BLUE(), line: { color: css("--surface"), width: 1 } }, hovertemplate: "<b>%{y}</b><br>%{x:,} шт.<extra></extra>", showlegend: false }],
-    layout({ height: 70 + ak.length * 26, margin: { l: 8, r: 50, t: 8, b: 8 }, xaxis: { title: { text: "Число исследований, шт.", font: { size: 12 } }, tickformat: ",", rangemode: "tozero" },
+    marker: { color: NEUTRAL_BLUE(), line: { color: css("--surface"), width: 1 } }, hovertext: ak.map((k) => "<b>" + c.dims.area[k] + "</b><br>" + fmtI(ga.get(k).n) + " шт."), hoverinfo: "text", showlegend: false }],
+    layout({ height: 70 + ak.length * (narrow() ? 38 : 26), margin: { l: 8, r: 50, t: 8, b: 8 }, xaxis: { title: { text: "Число исследований, шт.", font: { size: 12 } }, tickformat: ",", rangemode: "tozero" },
       yaxis: { autorange: "reversed", ticks: "" } }), "«Другое» — условия, не отнесённые ни к одной из категорий.");
   setTable(f, ["Область", "Исследований"], ak.map((k) => [c.dims.area[k], fmtI(ga.get(k).n)]));
   // регистрации по месяцам: учитывают только область и годы
@@ -366,16 +380,16 @@ function renderStops() {
   const keys = [...g.keys()].filter((k) => cats.reduce((s, q) => s + g.get(k)[q], 0) >= MIN_N)
     .sort((a, b) => cats.reduce((s, q) => s + g.get(b)[q] - g.get(a)[q], 0));
   if (!keys.length) return empty(f, "В выбранном срезе слишком мало остановок с указанной причиной.");
-  const label = keys.map((k) => dimName[by](c, k) + " (n=" + fmtI(cats.reduce((s, q) => s + g.get(k)[q], 0)) + ")");
+  const label = keys.map((k) => dimName[by](c, k) + " (n=" + fmtI(cats.reduce((s, q) => s + g.get(k)[q], 0)) + ")"), wl = label.map((l) => wrap(l));
   const traces = cats.map((q) => {
     const col = colour("cat", q), tt = keys.map((k) => cats.reduce((s, z) => s + g.get(k)[z], 0));
     const sh = keys.map((k, i) => (g.get(k)[q] / tt[i]) * 100);
-    return { type: "bar", orientation: "h", name: RU.cat[q], x: sh, y: label, marker: { color: col, line: { color: css("--surface"), width: 1 } },
+    return { type: "bar", orientation: "h", name: RU.cat[q], x: sh, y: wl, marker: { color: col, line: { color: css("--surface"), width: 1 } },
       text: sh.map((v) => (v >= 9 ? fmtP(v / 100, 0) : "")), textposition: "inside", insidetextanchor: "start", textfont: { color: inkOn(col), size: 11 },
       hovertext: keys.map((k, i) => "<b>" + label[i] + "</b><br>" + RU.cat[q] + ": <b>" + fmtP(sh[i] / 100) + "</b> (" + fmtI(g.get(k)[q]) + " из " + fmtI(tt[i]) + ")"),
       hoverinfo: "text" };
   });
-  draw(f, traces, layout({ height: 120 + keys.length * 34, barmode: "stack", margin: { l: 8, r: 12, t: 8, b: 8 }, legend: { orientation: "h", y: -0.3, x: 0, font: { size: 12 } },
+  draw(f, traces, layout({ height: 120 + keys.length * (narrow() ? 52 : 34), barmode: "stack", margin: { l: 8, r: 12, t: 8, b: 8 }, legend: { orientation: "h", y: -0.3, x: 0, font: { size: 12 } },
     xaxis: { range: [0, 100], ticksuffix: "%", title: { text: "Доля среди остановленных с указанной причиной, %", font: { size: 12 } } }, yaxis: { autorange: "reversed", ticks: "" } }), "");
   setTable(f, ["Группа", "Всего", ...cats.map((q) => RU.cat[q])], keys.map((k, i) => {
     const t = cats.reduce((s, q) => s + g.get(k)[q], 0);
@@ -388,22 +402,23 @@ function renderRisk() {
   const m = K.model, h = K.headline, c = D.area_year, rows = pick(c);
   if (!$("#model-card").dataset.ready) {
     $("#model-card").dataset.ready = "1";
-    const t = (v, l) => '<div class="tile"><div class="v">' + v + '</div><div class="l">' + l + "</div></div>";
-    $("#model-card").innerHTML = "<h2>Карточка модели: оценка риска остановки при регистрации</h2>" +
-      '<p class="sub">Прозрачная скоринговая карта по признакам, известным при регистрации исследования; применима к интервенционным исследованиям, завершившимся, остановленным или отозванным. Индивидуальные оценки на дашборде не публикуются.</p>' +
-      '<div class="tiles">' + t(m.gini_scorecard, "Gini скоринговой карты на тесте 2015–2018 (95% ДИ " + m.gini_scorecard_ci + "): умеренная ранжирующая способность") +
-      t(m.gini_catboost, "Gini CatBoost: сложная модель почти ничего не добавляет") + t(m.gini_leaky, "Gini демонстрации утечки; в модели не используется") + "</div>" +
-      '<p class="callout"></p><p class="note"></p>';
-    const p = $("#model-card").querySelectorAll("p");
-    p[1].textContent = m.leak_note;
-    p[2].textContent = "Это оценка риска при регистрации (Gini ≈ " + m.gini_scorecard + "), а не прогноз судьбы конкретного исследования. Выборка: обучение " + fmtI(m.n_train) + ", тест " + fmtI(m.n_test) +
-      " исследований, доля остановленных в тесте " + m.base_rate_test + ". PSI между обучением и тестом " + m.psi + " (умеренный сдвиг). Связи, не причины.";
+    const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+    const tiles = el("div", "tiles");
+    tiles.append(
+      tile(m.gini_scorecard, "Gini скоринговой карты на тесте 2015–2018 (95% ДИ " + m.gini_scorecard_ci + "): умеренная ранжирующая способность"),
+      tile(m.gini_catboost, "Gini CatBoost: сложная модель почти ничего не добавляет"),
+      tile(m.gini_leaky, "Gini демонстрации утечки; в модели не используется"));
+    $("#model-card").append(el("h2", "", "Карточка модели: оценка риска остановки при регистрации"),
+      el("p", "sub", "Прозрачная скоринговая карта по признакам, известным при регистрации исследования; применима к интервенционным исследованиям, завершившимся, остановленным или отозванным. Индивидуальные оценки на дашборде не публикуются."),
+      tiles, el("p", "callout", m.leak_note),
+      el("p", "note", "Это оценка риска при регистрации (Gini ≈ " + m.gini_scorecard + "), а не прогноз судьбы конкретного исследования. Выборка: обучение " + fmtI(m.n_train) + ", тест " + fmtI(m.n_test) +
+        " исследований, доля остановленных в тесте " + m.base_rate_test + ". PSI между обучением и тестом " + m.psi + " (умеренный сдвиг). Связи, не причины."));
   }
   let f = frame("c-iv", "Информативность признаков (Information Value)", "Чем больше IV, тем сильнее признак различает остановленные и завершённые исследования. Только признаки, известные при регистрации.");
-  const keys = Object.keys(m.iv_values).sort((a, b) => m.iv_values[b] - m.iv_values[a]), lab = keys.map((k) => RU.feat[k] || k);
-  draw(f, [{ type: "bar", orientation: "h", x: keys.map((k) => m.iv_values[k]), y: lab, text: keys.map((k) => m.iv_values[k].toFixed(3).replace(".", ",")), textposition: "outside", cliponaxis: false,
+  const keys = Object.keys(m.iv_values).sort((a, b) => m.iv_values[b] - m.iv_values[a]), lab = keys.map((k) => RU.feat[k] || k), wlab = lab.map((l) => wrap(l));
+  draw(f, [{ type: "bar", orientation: "h", x: keys.map((k) => m.iv_values[k]), y: wlab, text: keys.map((k) => m.iv_values[k].toFixed(3).replace(".", ",")), textposition: "outside", cliponaxis: false,
     textfont: { color: css("--text"), size: 12 }, marker: { color: NEUTRAL_BLUE(), line: { color: css("--surface"), width: 1 } }, showlegend: false,
-    hovertemplate: "<b>%{y}</b><br>IV: %{x:.3f}<extra></extra>" }], layout({ height: 70 + keys.length * 26, margin: { l: 8, r: 44, t: 8, b: 8 },
+    hovertext: lab.map((l, i) => "<b>" + l + "</b><br>IV: " + m.iv_values[keys[i]].toFixed(3).replace(".", ",")), hoverinfo: "text" }], layout({ height: 70 + keys.length * (narrow() ? 38 : 26), margin: { l: 8, r: 44, t: 8, b: 8 },
     xaxis: { title: { text: "Information Value, ед.", font: { size: 12 } }, rangemode: "tozero" }, yaxis: { autorange: "reversed", ticks: "" } }),
     "Не влияет на фильтры: рассчитано один раз по обучающей выборке.");
   setTable(f, ["Признак", "IV"], keys.map((k, i) => [lab[i], m.iv_values[k].toFixed(3).replace(".", ",")]));
@@ -425,10 +440,10 @@ function renderRisk() {
 /* ---------- Результаты ---------- */
 function renderResults() {
   const h = K.headline, c = D.results, rows = pick(c), w = K.results_window;
-  const tile = (v, l) => '<div class="tile"><div class="v">' + v + '</div><div class="l">' + l + "</div></div>";
-  $("#tiles-results").innerHTML = tile(h.no_results_share, "завершённых в " + w[0] + "–" + w[1] + " исследований без результатов в реестре (95% ДИ " + h.no_results_share_ci + ")") +
-    tile(h.median_delay_days + " дн.", "медианная задержка публикации результатов после завершения (у тех, кто их выложил)") +
-    tile(h.adjusted_or, "скорректированное отношение шансов выложить результаты: индустрия против остальных");
+  $("#tiles-results").replaceChildren(
+    tile(h.no_results_share, "завершённых в " + w[0] + "–" + w[1] + " исследований без результатов в реестре, весь реестр, без учёта фильтров (95% ДИ " + h.no_results_share_ci + ")"),
+    tile(h.median_delay_days + " дн.", "медианная задержка публикации результатов после завершения (у тех, кто их выложил), без учёта фильтров"),
+    tile(h.adjusted_or, "скорректированное отношение шансов выложить результаты: индустрия против остальных, без учёта фильтров"));
   $("#results-note").textContent = "Завершённые исследования без результатов в реестре — не доля нарушений: публикация результатов обязательна не для всех исследований. " +
     "Окно: завершены в " + w[0] + "–" + w[1] + " годах. " + h.adjusted_or_text.charAt(0).toUpperCase() + h.adjusted_or_text.slice(1) + ". Связь, не причина.";
   let f = frame("c-resp", "Завершённые исследования без результатов в реестре — по типу спонсора", "Доля завершённых интервенционных исследований (" + w[0] + "–" + w[1] + ") без результатов в реестре, % (95% ДИ).");
@@ -463,8 +478,9 @@ function initFilters(c) {
   add("#f-area", [["", "все области"], ...c.dims.area.map((a) => [a, a])]);
   add("#f-phase", [["", "все фазы"], ...c.dims.phase.map((p) => [p, RU.phase[p]])]);
   add("#f-sponsor", [["", "все типы"], ...c.dims.sponsor.map((s) => [s, RU.sponsor[s]])]);
-  const years = []; for (let y = 1997; y <= 2027; y++) years.push([y, yl(y)]);
+  const years = []; for (let y = 1998; y <= 2027; y++) years.push([y, yl(y)]);
   add("#f-y0", years); add("#f-y1", years); $("#f-y1").value = 2027;
+  $("#f-undated").addEventListener("change", (e) => { st.und = e.target.checked; render(); });
   const bind = (id, key, num) => $(id).addEventListener("change", (e) => {
     st[key] = num ? +e.target.value : e.target.value;
     if (st.y0 > st.y1) { if (key === "y0") st.y1 = st.y0; else st.y0 = st.y1; $("#f-y0").value = st.y0; $("#f-y1").value = st.y1; }
@@ -472,9 +488,10 @@ function initFilters(c) {
   });
   bind("#f-area", "area"); bind("#f-phase", "phase"); bind("#f-sponsor", "sponsor"); bind("#f-y0", "y0", 1); bind("#f-y1", "y1", 1);
   $("#f-reset").addEventListener("click", () => {
-    Object.assign(st, { area: "", phase: "", sponsor: "", y0: 1997, y1: 2027 });
+    Object.assign(st, { area: "", phase: "", sponsor: "", y0: 1998, y1: 2027, und: true });
+    $("#f-undated").checked = true;
     ["#f-area", "#f-phase", "#f-sponsor"].forEach((i) => ($(i).value = ""));
-    $("#f-y0").value = 1997; $("#f-y1").value = 2027; render();
+    $("#f-y0").value = 1998; $("#f-y1").value = 2027; render();
   });
 }
 document.querySelectorAll(".tabs button").forEach((b, i, all) => {
@@ -484,6 +501,8 @@ document.querySelectorAll(".tabs button").forEach((b, i, all) => {
     if (d) { const n = all[(i + d + all.length) % all.length]; n.focus(); setTab(n.id.slice(2)); }
   });
 });
+let wasNarrow = narrow();
+window.addEventListener("resize", () => { if (narrow() !== wasNarrow) { wasNarrow = narrow(); render(); } });
 window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", render);
 
 if (typeof Plotly === "undefined") $("#status").textContent = "Не удалось загрузить Plotly с CDN: графики недоступны, но таблицы данных можно получить из data/*.json.";

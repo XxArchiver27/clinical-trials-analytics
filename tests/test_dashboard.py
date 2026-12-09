@@ -105,3 +105,11 @@ def test_cube_codes_roundtrip() -> None:
     c = build.cube(frames()["results"], ["n", "n_no_results"])
     assert c["dims"]["area"][c["a"][0]] == "онкология"
     assert sum(c["n"]) == 6
+
+
+def test_missing_start_year_is_its_own_bucket() -> None:
+    # greatest()/least() ignore NULL in PostgreSQL, so the NULL case must be handled explicitly
+    assert build._YEAR.startswith("case when s.start_year is null then 1997")
+    df = frames()["results"].assign(year=[build.YEAR_NONE, 2011])
+    c = build.cube(df, ["n", "n_no_results"])
+    assert c["y"][0] == build.YEAR_NONE
