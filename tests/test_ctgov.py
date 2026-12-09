@@ -136,11 +136,6 @@ def test_retries_on_timeout(monkeypatch):
 
 
 def test_resume_with_different_since_raises(tmp_path):
-    session = FakeSession([page(["a"], "t1")])
-    with pytest.raises(requests.HTTPError):
-        ctgov.download_snapshot(
-            tmp_path, since="2026-12-01", session=FakeSession([FakeResponse(404)])
-        )
     # first page succeeds, then the run is interrupted by a failure
     session = FakeSession([page(["a"], "t1"), FakeResponse(404)])
     with pytest.raises(requests.HTTPError):
