@@ -12,3 +12,4 @@ __pycache__/
 .ruff_cache/
 .ipynb_checkpoints/
 dbt/dbt_packages/
+dbt/.user.yml

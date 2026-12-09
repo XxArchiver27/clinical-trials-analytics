@@ -6,6 +6,10 @@ models:
     columns:
       - name: nct_id
         data_tests: [unique, not_null]
+      - name: area
+        description: >-
+          Область по верхнему уровню MeSH. Значение «другое» в основном означает, что реестр
+          не дал MeSH-привязки для условий исследования.
       - name: outcome
         data_tests:
           - accepted_values:
