@@ -166,7 +166,7 @@ def prep(X):
 def fit_cb(X, y, years, cat):
     base = dict(
         loss_function="Logloss", learning_rate=0.08, depth=6, random_seed=42, verbose=False,
-        thread_count=-1,
+        thread_count=-1, allow_writing_files=False,
     )  # fmt: skip
     m = years < 2014
     es = CatBoostClassifier(iterations=1500, od_type="Iter", od_wait=60, **base)

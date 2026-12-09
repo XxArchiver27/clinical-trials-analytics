@@ -15,3 +15,4 @@ dbt/.user.yml
 .env
 .env.*
 !.env.example
+catboost_info/

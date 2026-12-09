@@ -74,32 +74,45 @@ print(f"До разрыва {n_pre} мес., после {n_post} мес.; сре
 # %% [markdown]
 # ## 1. Ряд
 #
-# В ряду есть аномальный провал: октябрь 2025 года резко ниже соседних месяцев, а следующий
-# месяц компенсирует его. Причину по данным реестра установить нельзя (возможное объяснение —
-# перебой в работе подачи записей, но это предположение, не проверенное здесь). Аномалия
-# ищется правилом, а не вручную: месяц, значение которого меньше половины скользящей
-# медианы соседних 13 месяцев. Сам провал и месяц после него (компенсация) в «очищенном»
-# ряду заменяются линейной интерполяцией; исходный ряд остаётся основным для ITS, а очищенный
-# используется для обучения прогноза и как проверка устойчивости.
+# В обучающей части ряда есть аномальный провал: октябрь 2025 года резко ниже соседних
+# месяцев (ноябрь уже нормальный, потерянные в октябре записи не «наверстаны»). Вероятно, это
+# событие на стороне реестра: так же проваливаются число записей по дате первой публикации и по
+# дате последнего обновления. Причина не проверена. Аномалия ищется правилом, а не вручную:
+# месяц, значение которого меньше половины скользящей медианы соседних 13 месяцев. Поиск и
+# очистка (линейная интерполяция между соседними месяцами) делаются **только на обучающей
+# части** — без последних 12 месяцев, так что ни одно значение отложенного периода не
+# используется. Исходный ряд остаётся основным для ITS; очищенный — для обучения прогноза и как
+# проверка устойчивости ITS. В отложенном периоде (дек. 2025 — нояб. 2026) аномалий нет, он не
+# очищался.
 
 # %%
-roll_med = y.rolling(13, center=True, min_periods=7).median()
-anom = y[(y < 0.5 * roll_med)]
-rebound = [m + pd.offsets.MonthBegin(1) for m in anom.index]
-bad = sorted(set(anom.index) | {m for m in rebound if m in y.index})
+H = 12
+y_tr = y.iloc[:-H]
+roll_med = y_tr.rolling(13, center=True, min_periods=7).median()
+anom = y_tr[y_tr < 0.5 * roll_med]
+bad = list(anom.index)
 y_clean = y.copy()
 y_clean[bad] = np.nan
-y_clean = y_clean.interpolate()
+y_clean.iloc[:-H] = y_clean.iloc[:-H].interpolate()  # только внутри обучающей части
+hold = y.iloc[-H:]
+hold_ratio = float((hold / y.rolling(13, center=True, min_periods=7).median().iloc[-H:]).min())
 print("Аномальные месяцы:", [f"{m:%Y-%m}: {ru_int(y[m])}" for m in bad])
 print("Медиана соседних 13 мес. для провала:", [ru_int(roll_med[m]) for m in anom.index])
-
-# %%
+print(
+    f"Отложенный период: {hold.index.min():%Y-%m}…{hold.index.max():%Y-%m}, от {ru_int(hold.min())} "
+    f"до {ru_int(hold.max())}, наименьшее отношение к скользящей медиане {hold_ratio:.2f}"
+)
+assert len(bad) >= 1 and hold_ratio >= 0.5
 
 # %%
 fig, ax = plt.subplots(figsize=(10, 4.6))
 ax.plot(y.index, y.values, color=BLUE, label="регистраций в месяц")
 ax.axvline(BREAK, color=GREY, linestyle=":", linewidth=1.2)
 ax.text(BREAK, y.max() * 0.99, "  март 2020", color="#666", fontsize=9, va="top")
+for m in bad:
+    ax.annotate(f"{m:%m.%Y}: {ru_int(y[m])}\n(аномалия, вероятно на стороне реестра)",
+                (m, y[m]), xytext=(-190, 6), textcoords="offset points", fontsize=8,
+                color="#666", arrowprops={"arrowstyle": "-", "color": GREY})  # fmt: skip
 ax.set_ylim(0)
 ax.set_ylabel("Новых записей в реестре за месяц")
 ax.set_title("Регистрации исследований по месяцам первой подачи")
@@ -197,7 +210,6 @@ print(f"Разница модели и контрфакта в последне�
 # она его превосходит.
 
 # %%
-H = 12
 test = y.iloc[-H:]
 train_raw, train = y.iloc[:-H], y_clean.iloc[:-H]  # основное обучение — очищенное
 
@@ -281,6 +293,9 @@ record(
     last_month=y.index.max(),
     dropped_partial_month=last_partial,
     anomalous_months=[f"{m:%Y-%m}" for m in bad],
+    holdout_min=hold.min(),
+    holdout_max=hold.max(),
+    holdout_min_ratio_to_rolling_median=hold_ratio,
     covid_level_change=level,
     covid_slope_change=slope,
     pre_trend_per_month=trend,
@@ -332,10 +347,16 @@ Markdown(
     f"{ru_num(level['low'], 0)}…{ru_num(level['high'], 0)}, p = {ru_num(level['p'], 3)}; "
     f"{sig}), изменение наклона — {ru_num(slope['value'], 1)} в месяц за месяц "
     f"({ru_num(slope['low'], 1)}…{ru_num(slope['high'], 1)}, p = {ru_num(slope['p'], 3)}; "
-    f"{sig_s}). Провал {', '.join(f'{m:%m.%Y}' for m in anom.index)} ({ru_int(anom.iloc[0])} против "
-    f"{ru_int(roll_med[anom.index[0]])} в соседних месяцах) искажает обучение и наивный эталон, "
-    f"поэтому прогноз обучен на ряду с интерполяцией; на очищенном ряду ITS даёт скачок "
-    f"{ru_num(level_c['value'], 0)} (p = {ru_num(level_c['p'], 3)}). Прогноз на отложенных 12 "
+    f"{sig_s}). Доверительные интервалы широки и не исключают практически значимых "
+    f"эффектов: наклон на очищенном ряду {ru_num(slope_c['value'], 1)} в месяц за месяц "
+    f"(p = {ru_num(slope_c['p'], 3)}), так что «нет разрыва» — не доказанное отсутствие "
+    f"эффекта, а отсутствие уверенной оценки. Провал {', '.join(f'{m:%m.%Y}' for m in anom.index)} "
+    f"({ru_int(anom.iloc[0])} против {ru_int(roll_med[anom.index[0]])} в соседних месяцах) "
+    f"искажает обучение и наивный эталон, поэтому прогноз обучен на ряду с интерполяцией "
+    f"только обучающей части; на очищенном ряду ITS даёт скачок {ru_num(level_c['value'], 0)} "
+    f"(p = {ru_num(level_c['p'], 3)}). В отложенном периоде аномалий нет "
+    f"({ru_int(hold.min())}–{ru_int(hold.max())} в месяц), он не очищался. Прогноз на "
+    f"отложенных 12 "
     f"месяцах: MAPE лучшей модели "
     f"({best_name}) — {ru_pct(mape_holdout)}, наивного сезонного — {ru_pct(mape_naive)}; "
     f"модель {'лучше' if beats else 'не лучше'} эталона (без очистки провала "
