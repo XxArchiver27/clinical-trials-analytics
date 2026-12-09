@@ -1,0 +1,17 @@
+[sqlfluff]
+dialect = postgres
+templater = jinja
+max_line_length = 100
+exclude_rules = AM04, ST06, RF03, LT05, AL07, ST05, CV11, AL09, RF04, AM09, LT14, RF02
+
+[sqlfluff:templater:jinja]
+apply_dbt_builtins = True
+
+[sqlfluff:indentation]
+tab_space_size = 4
+
+[sqlfluff:rules:capitalisation.keywords]
+capitalisation_policy = consistent
+
+[sqlfluff:rules:capitalisation.functions]
+extended_capitalisation_policy = consistent
