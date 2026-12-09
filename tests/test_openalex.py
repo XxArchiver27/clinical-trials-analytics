@@ -9,9 +9,10 @@ from clinical_trials.ingest import http, openalex
 
 
 class FakeResponse:
-    def __init__(self, status_code=200, payload=None):
+    def __init__(self, status_code=200, payload=None, headers=None):
         self.status_code = status_code
         self._payload = payload or {}
+        self.headers = headers or {}
 
     def json(self):
         return self._payload
@@ -118,3 +119,132 @@ def test_client_error_raises_immediately(monkeypatch):
     with pytest.raises(requests.HTTPError):
         openalex.fetch_works(["1"], session=session)
     assert len(session.calls) == 1
+
+
+# --- budget, api key, cache -------------------------------------------------------------
+
+
+def test_default_batch_is_100():
+    session = FakeSession(echo_all)
+    openalex.fetch_works([str(i) for i in range(1, 251)], session=session)
+    sizes = [len(c["params"]["filter"].removeprefix("pmid:").split("|")) for c in session.calls]
+    assert sizes == [100, 100, 50]
+
+
+def test_api_key_sent_only_when_env_set(monkeypatch, capsys):
+    monkeypatch.delenv("OPENALEX_API_KEY", raising=False)
+    s1 = FakeSession(echo_all)
+    openalex.fetch_works(["1"], session=s1)
+    assert "api_key" not in s1.calls[0]["params"]
+
+    monkeypatch.setenv("OPENALEX_API_KEY", "sekret-123")
+    s2 = FakeSession(echo_all)
+    openalex.fetch_works(["1"], session=s2)
+    assert s2.calls[0]["params"]["api_key"] == "sekret-123"
+    out = capsys.readouterr()
+    assert "sekret-123" not in out.out + out.err
+
+
+def test_api_key_never_printed_by_cached_fetch(monkeypatch, capsys, tmp_path):
+    monkeypatch.setenv("OPENALEX_API_KEY", "sekret-123")
+    openalex.fetch_works_cached(["1"], tmp_path, session=FakeSession(echo_all))
+    out = capsys.readouterr()
+    assert "sekret-123" not in out.out + out.err
+
+
+def budget_response(reset="81649"):
+    return FakeResponse(
+        429,
+        {"error": "Rate limit exceeded", "message": "Insufficient budget"},
+        {"Retry-After": reset, "X-RateLimit-Reset": reset},
+    )
+
+
+def test_long_retry_after_raises_budget_exhausted_without_sleep(monkeypatch):
+    sleeps = []
+    monkeypatch.setattr(http.time, "sleep", sleeps.append)
+    session = FakeSession(queue=[budget_response()])
+    with pytest.raises(openalex.OpenAlexBudgetExhausted) as exc:
+        openalex.fetch_works(["1"], session=session)
+    assert exc.value.reset_seconds == 81649
+    assert sleeps == [] and len(session.calls) == 1
+
+
+def test_insufficient_budget_body_without_header_raises(monkeypatch):
+    monkeypatch.setattr(http.time, "sleep", lambda s: pytest.fail("slept"))
+    session = FakeSession(
+        queue=[
+            FakeResponse(429, {"error": "Rate limit exceeded", "message": "Insufficient budget"})
+        ]
+    )
+    with pytest.raises(openalex.OpenAlexBudgetExhausted):
+        openalex.fetch_works(["1"], session=session)
+
+
+def test_short_retry_after_sleeps_that_long_then_succeeds(monkeypatch):
+    sleeps = []
+    monkeypatch.setattr(http.time, "sleep", sleeps.append)
+    session = FakeSession(
+        queue=[
+            FakeResponse(429, {}, {"Retry-After": "7"}),
+            FakeResponse(200, {"results": [work("1")]}),
+        ]
+    )
+    df = openalex.fetch_works(["1"], session=session)
+    assert len(df) == 1 and sleeps == [7.0]
+
+
+def test_cache_resume_skips_resolved_and_not_found(tmp_path):
+    handler = lambda p: [w for w in echo_all(p) if not w["id"].endswith("W3")]
+    s1 = FakeSession(handler)
+    df1 = openalex.fetch_works_cached(["1", "2", "3"], tmp_path, session=s1, batch=100)
+    assert sorted(df1["pmid"]) == ["1", "2"]  # 3 not found
+    s2 = FakeSession(echo_all)
+    df2 = openalex.fetch_works_cached(["1", "2", "3", "4"], tmp_path, session=s2, batch=100)
+    assert [c["params"]["filter"] for c in s2.calls] == ["pmid:4"]
+    assert sorted(df2["pmid"]) == ["1", "2", "4"]
+    s3 = FakeSession(echo_all)
+    df3 = openalex.fetch_works_cached(["1", "2", "3", "4"], tmp_path, session=s3)
+    assert s3.calls == [] and sorted(df3["pmid"]) == ["1", "2", "4"]
+    assert not list(tmp_path.glob("*.tmp")) and not list(tmp_path.glob(".*.tmp"))
+
+
+def test_budget_exhaustion_returns_partial_and_reports(tmp_path, capsys):
+    session = FakeSession(
+        queue=[FakeResponse(200, {"results": [work("1"), work("2")]}), budget_response("5000")]
+    )
+    df = openalex.fetch_works_cached(["1", "2", "3", "4"], tmp_path, session=session, batch=2)
+    assert sorted(df["pmid"]) == ["1", "2"]
+    err = capsys.readouterr().err
+    assert "requested=4" in err and "resolved=2" in err and "remaining=2" in err
+    assert "5000" in err
+    # a later run only asks for the remainder
+    s2 = FakeSession(echo_all)
+    df2 = openalex.fetch_works_cached(["1", "2", "3", "4"], tmp_path, session=s2, batch=2)
+    assert [c["params"]["filter"] for c in s2.calls] == ["pmid:3|4"]
+    assert sorted(df2["pmid"]) == ["1", "2", "3", "4"]
+
+
+def test_dtypes_stable_on_empty_and_nulls(tmp_path):
+    expected = {
+        "pmid": "object",
+        "openalex_id": "object",
+        "publication_year": "Int64",
+        "cited_by_count": "Int64",
+        "work_type": "object",
+    }
+    empty = openalex.fetch_works([], session=FakeSession(echo_all))
+    assert {c: str(t) for c, t in empty.dtypes.items()} == expected
+    assert list(empty.columns) == openalex.COLUMNS
+
+    w = work("1")
+    w["publication_year"] = None
+    w["cited_by_count"] = None
+    w["type"] = None
+    nulls = openalex.fetch_works_cached(["1"], tmp_path, session=FakeSession(lambda p: [w]))
+    assert {c: str(t) for c, t in nulls.dtypes.items()} == expected
+    assert nulls["publication_year"].isna().all()
+    none_cached = openalex.fetch_works_cached(
+        ["9"], tmp_path / "x", session=FakeSession(lambda p: [])
+    )
+    assert {c: str(t) for c, t in none_cached.dtypes.items()} == expected

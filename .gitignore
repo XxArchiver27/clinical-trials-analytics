@@ -13,3 +13,4 @@ __pycache__/
 .ipynb_checkpoints/
 dbt/dbt_packages/
 dbt/.user.yml
+.env

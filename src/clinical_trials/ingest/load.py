@@ -15,12 +15,15 @@ def _q(name: str) -> str:
     return '"' + name.replace('"', '""') + '"'
 
 
-def load_raw(parquet_dir: Path, dsn: str) -> dict[str, int]:
+def load_raw(parquet_dir: Path, dsn: str, only: set[str] | None = None) -> dict[str, int]:
     """Replace `raw.<name>` in PostgreSQL with each `<name>.parquet`; returns row counts.
 
+    `only` restricts the load to the named parquet stems.
     Idempotent: tables are dropped (with dependent views) and recreated, the schema is created if missing.
     """
     files = sorted(Path(parquet_dir).glob("*.parquet"))
+    if only is not None:
+        files = [f for f in files if f.stem in only]
     if not files:
         raise FileNotFoundError(f"no *.parquet files in {parquet_dir}")
     con = duckdb.connect()
