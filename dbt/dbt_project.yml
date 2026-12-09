@@ -1,0 +1,27 @@
+name: clinical_trials
+version: "0.1.0"
+config-version: 2
+profile: clinical_trials
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+
+clean-targets: ["target", "dbt_packages"]
+
+models:
+  clinical_trials:
+    staging:
+      +materialized: view
+      +schema: staging
+    intermediate:
+      +materialized: view
+      +schema: intermediate
+    marts:
+      +materialized: table
+      +schema: marts
+
+seeds:
+  clinical_trials:
+    +schema: seeds

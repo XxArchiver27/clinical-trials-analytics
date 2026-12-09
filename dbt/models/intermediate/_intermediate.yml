@@ -1,0 +1,25 @@
+version: 2
+
+models:
+  - name: int_study_area
+    columns:
+      - name: nct_id
+        data_tests: [unique, not_null]
+      - name: area
+        data_tests: [not_null]
+  - name: int_sponsor_history
+    columns:
+      - name: nct_id
+        data_tests: [unique, not_null]
+  - name: int_study_sites
+    columns:
+      - name: nct_id
+        data_tests: [unique, not_null]
+  - name: int_study_counts
+    columns:
+      - name: nct_id
+        data_tests: [unique, not_null]
+  - name: int_study_publications
+    columns:
+      - name: nct_id
+        data_tests: [unique, not_null]

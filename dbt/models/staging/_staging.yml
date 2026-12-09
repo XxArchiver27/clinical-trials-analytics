@@ -1,0 +1,17 @@
+version: 2
+
+models:
+  - name: stg_studies
+    description: Реестр ClinicalTrials.gov, одна строка на исследование.
+    columns:
+      - name: nct_id
+        data_tests: [unique, not_null]
+  - name: stg_conditions
+  - name: stg_condition_mesh
+  - name: stg_interventions
+  - name: stg_locations
+  - name: stg_references
+  - name: stg_openalex_works
+    columns:
+      - name: pmid
+        data_tests: [unique, not_null]

@@ -1,0 +1,16 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    tables:
+      - name: studies
+      - name: conditions
+      - name: condition_mesh
+      - name: interventions
+      - name: locations
+      - name: references
+        identifier: references
+        quoting:
+          identifier: true
+      - name: openalex_works

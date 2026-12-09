@@ -18,7 +18,7 @@ def _q(name: str) -> str:
 def load_raw(parquet_dir: Path, dsn: str) -> dict[str, int]:
     """Replace `raw.<name>` in PostgreSQL with each `<name>.parquet`; returns row counts.
 
-    Idempotent: tables are rebuilt with CREATE OR REPLACE, the schema is created if missing.
+    Idempotent: tables are dropped (with dependent views) and recreated, the schema is created if missing.
     """
     files = sorted(Path(parquet_dir).glob("*.parquet"))
     if not files:
@@ -30,6 +30,10 @@ def load_raw(parquet_dir: Path, dsn: str) -> dict[str, int]:
     con.execute("CREATE SCHEMA IF NOT EXISTS pg.raw")
     counts: dict[str, int] = {}
     for f in files:
+        # dbt staging views read raw.*; CASCADE drops them (the next dbt build recreates them)
+        con.execute(
+            "CALL postgres_execute('pg', ?)", [f"DROP TABLE IF EXISTS raw.{_q(f.stem)} CASCADE"]
+        )
         con.execute(
             f"CREATE OR REPLACE TABLE pg.raw.{_q(f.stem)} AS SELECT * FROM read_parquet(?)",
             [str(f)],

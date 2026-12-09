@@ -1,0 +1,45 @@
+version: 2
+
+models:
+  - name: fct_studies
+    description: Одна строка на исследование реестра с производными признаками.
+    columns:
+      - name: nct_id
+        data_tests: [unique, not_null]
+      - name: outcome
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [completed, stopped, active, other]
+      - name: phase_group
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [early_phase1, phase1, phase1_2, phase2, phase2_3, phase3, phase4, na]
+  - name: model_features
+    description: Совокупность модели риска и признаки, известные при регистрации.
+    columns:
+      - name: nct_id
+        data_tests: [unique, not_null]
+      - name: target
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [0, 1]
+                quote: false
+      - name: phase_group
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [early_phase1, phase1, phase1_2, phase2, phase2_3, phase3, phase4, na]
+  - name: fct_stop_reasons
+    columns:
+      - name: nct_id
+        data_tests: [unique, not_null]
+  - name: fct_area_year
+  - name: fct_results_reporting
+    columns:
+      - name: nct_id
+        data_tests: [unique, not_null]
+  - name: fct_registrations_monthly

@@ -1,0 +1,22 @@
+mesh_term,area,priority
+Neoplasms,онкология,1
+Cardiovascular Diseases,сердечно-сосудистые,2
+Infections,инфекции,3
+Mental Disorders,психические расстройства,4
+Nervous System Diseases,нервная система,5
+Respiratory Tract Diseases,органы дыхания,6
+Digestive System Diseases,органы пищеварения,7
+Endocrine System Diseases,эндокринные и обменные,8
+Nutritional and Metabolic Diseases,эндокринные и обменные,9
+Immune System Diseases,иммунная система,10
+Musculoskeletal Diseases,опорно-двигательный аппарат,11
+Skin and Connective Tissue Diseases,кожа и соединительная ткань,12
+Urogenital Diseases,мочеполовая система,13
+Female Urogenital Diseases and Pregnancy Complications,мочеполовая система,14
+Eye Diseases,органы зрения,15
+Wounds and Injuries,травмы,16
+Hemic and Lymphatic Diseases,кровь и лимфатическая система,17
+"Congenital, Hereditary, and Neonatal Diseases and Abnormalities",врождённые и наследственные,18
+Stomatognathic Diseases,стоматология,19
+Otorhinolaryngologic Diseases,ЛОР-болезни,20
+Chemically-Induced Disorders,химические и лекарственные поражения,21
