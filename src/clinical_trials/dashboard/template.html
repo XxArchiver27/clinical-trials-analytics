@@ -230,6 +230,11 @@ function frame(id, title, sub) { // каркас карточки: заголо�
   f.querySelector(".chart").setAttribute("aria-label", title);
   return f;
 }
+function noteUndated(f, has) { // подпись: исследования без даты старта на оси времени не рисуем
+  const sub = f.querySelector(".sub");
+  if (sub.dataset.base === undefined) sub.dataset.base = sub.textContent;
+  sub.textContent = sub.dataset.base + (has ? " На графике нет исследований без даты старта; они учтены в таблице." : "");
+}
 function setTable(f, head, rows) {
   const t = document.createElement("table"), th = t.createTHead().insertRow();
   head.forEach((h) => { const c = document.createElement("th"); c.textContent = h; th.appendChild(c); });
@@ -282,7 +287,9 @@ function shareBars(f, items, xTitle, what) {
 }
 // линия доли по годам старта с полосой 95% ДИ
 function shareLine(f, byYear, color, yTitle, what, shade) {
-  const ys = [...byYear.keys()].sort((a, b) => a - b).filter((y) => byYear.get(y).n >= MIN_N);
+  const all = [...byYear.keys()].sort((a, b) => a - b).filter((y) => byYear.get(y).n >= MIN_N);
+  const ys = all.filter((y) => y !== 1997); // «нет даты» не лежит на оси времени
+  noteUndated(f, all.length !== ys.length);
   if (!ys.length) return empty(f, "В выбранном срезе слишком мало исследований.");
   const w = ys.map((y) => wilson(byYear.get(y).k, byYear.get(y).n)), x = ys.map(yl);
   const hover = ys.map((y, i) => "<b>" + yl(y) + "</b><br>" + what + ": <b>" + fmtP(w[i].v) + "</b> (" + fmtI(byYear.get(y).k) + " из " +
@@ -300,7 +307,8 @@ function shareLine(f, byYear, color, yTitle, what, shade) {
     xaxis: { type: "category", title: { text: "Год старта исследования", font: { size: 12 } }, nticks: 10 },
     yaxis: { title: { text: yTitle, font: { size: 12 } }, ticksuffix: "%", rangemode: "tozero" } }), "");
   setTable(f, ["Год старта", "Всего", "Из них", "Доля", "95% ДИ"],
-    ys.map((y, i) => [yl(y), fmtI(byYear.get(y).n), fmtI(byYear.get(y).k), fmtP(w[i].v), fmtP(w[i].lo) + "–" + fmtP(w[i].hi)]));
+    all.map((y) => { const q = wilson(byYear.get(y).k, byYear.get(y).n);
+      return [yl(y), fmtI(byYear.get(y).n), fmtI(byYear.get(y).k), fmtP(q.v), fmtP(q.lo) + "–" + fmtP(q.hi)]; }));
 }
 
 /* ---------- Обзор ---------- */
@@ -314,9 +322,10 @@ function renderOverview() {
     tile(h.stopped_share, "остановлено среди итоговых интервенционных, весь реестр, без учёта фильтров (95% ДИ " + h.stopped_share_ci + ")"),
     tile(h.no_results_share, "завершённых в 2008–2024 без результатов в реестре, весь реестр, без учёта фильтров (95% ДИ " + h.no_results_share_ci + ")"));
   // исследования по годам старта, столбцы по исходу
-  let f = frame("c-years", "Исследования по году старта и исходу", "Число исследований, шт. Фильтры применены; «до 1999» — старт раньше 1999 года; «нет даты» — старт не указан (флажок в фильтрах); 2027+ — запланированные.");
+  let f = frame("c-years", "Исследования по году старта и исходу", "Число исследований, шт. Фильтры применены; «до 1999» — старт раньше 1999 года; 2027+ — запланированные.");
   const g = group(c, rows, "y", ["n", "n_completed", "n_stopped", "n_active"]);
-  const ys = [...g.keys()].sort((a, b) => a - b), x = ys.map(yl);
+  const all = [...g.keys()].sort((a, b) => a - b), ys = all.filter((y) => y !== 1997), x = ys.map(yl);
+  noteUndated(f, all.length !== ys.length);
   const series = [["completed", (o) => o.n_completed], ["stopped", (o) => o.n_stopped], ["active", (o) => o.n_active],
     ["other", (o) => o.n - o.n_completed - o.n_stopped - o.n_active]];
   const traces = series.map(([k, fn]) => ({ type: "bar", name: RU.out[k], x, y: ys.map((y) => fn(g.get(y))),
@@ -327,7 +336,7 @@ function renderOverview() {
     yaxis: { title: { text: "Число исследований, шт.", font: { size: 12 } }, tickformat: ",", rangemode: "tozero" } }),
     "Исход: завершено / остановлено (прекращено или отозвано) / активно / прочее (статус неизвестен и др.).");
   setTable(f, ["Год старта", "Всего", ...series.map((s) => RU.out[s[0]])],
-    ys.map((y) => [yl(y), fmtI(g.get(y).n), ...series.map(([, fn]) => fmtI(fn(g.get(y))))]));
+    all.map((y) => [yl(y), fmtI(g.get(y).n), ...series.map(([, fn]) => fmtI(fn(g.get(y))))]));
   // по областям
   f = frame("c-areas", "Исследования по областям", "Число исследований, шт. Область определена по терапевтической категории условий.");
   const ga = group(c, rows, "a", ["n"]), ak = [...ga.keys()].sort((a, b) => ga.get(b).n - ga.get(a).n);
