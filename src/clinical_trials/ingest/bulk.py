@@ -62,8 +62,11 @@ def import_bulk_zip(
         for info in zf.infolist():
             if info.is_dir() or not info.filename.endswith(".json"):
                 continue
-            with zf.open(info) as fh:
-                batch.append(restrict(json.loads(fh.read())))
+            try:
+                with zf.open(info) as fh:
+                    batch.append(restrict(json.loads(fh.read())))
+            except (ValueError, TypeError, AttributeError, zipfile.BadZipFile) as exc:
+                raise ValueError(f"cannot import archive member {info.filename!r}: {exc}") from exc
             if len(batch) >= page_size:
                 pages += 1
                 studies += len(batch)
@@ -75,6 +78,9 @@ def import_bulk_zip(
         pages += 1
         studies += len(batch)
         _write_page(out_dir, pages, batch)
+
+    if studies == 0:
+        raise ValueError(f"{zip_path} contains no .json study members; nothing imported")
 
     state = {
         "next_token": None,

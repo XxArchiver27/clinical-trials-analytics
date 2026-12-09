@@ -102,3 +102,25 @@ def test_refuses_existing_pages_unless_overwrite(tmp_path):
     assert n == 3
     assert [p.name for p in out.glob("page_*.jsonl.gz")] == ["page_00001.jsonl.gz"]
     assert json.loads((out / "_state.json").read_text())["pages"] == 1
+
+
+def test_empty_zip_is_not_marked_finished(tmp_path):
+    zpath = tmp_path / "empty.zip"
+    with zipfile.ZipFile(zpath, "w") as zf:
+        zf.writestr("readme.txt", "no studies")
+    out = tmp_path / "out"
+
+    with pytest.raises(ValueError, match="no .json"):
+        bulk.import_bulk_zip(zpath, out)
+
+    assert not (out / "_state.json").exists()
+    assert not list(out.glob("page_*.jsonl.gz"))
+
+
+def test_bad_member_error_names_the_member(tmp_path):
+    zpath = tmp_path / "bad.zip"
+    with zipfile.ZipFile(zpath, "w") as zf:
+        zf.writestr("00/NCT00000000.json", "{not json")
+
+    with pytest.raises(ValueError, match="NCT00000000.json"):
+        bulk.import_bulk_zip(zpath, tmp_path / "out")
