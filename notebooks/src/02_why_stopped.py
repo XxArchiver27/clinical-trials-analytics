@@ -59,6 +59,8 @@ CAT_COLOR = dict(zip(CATS, [*PALETTE[:7], "#9a9a9a"], strict=True))  # цвет 
 #
 # Правила писались по размеченной вручную выборке (`dev`), а `holdout` (100 текстов) не
 # использовался при настройке. Точность считается здесь же по файлу разметки.
+# Разметку и правила сделал один и тот же человек, поэтому цифра на holdout оптимистична;
+# на рабочей выборке (`dev`), по которой правила настраивались, точность ниже.
 # Оговорка: выборка мала (100 текстов, из них несколько синтетических пустых строк для
 # `not_stated`), разметил её один аннотатор, поэтому ДИ широкий, а на реальных текстах
 # точность, вероятно, ниже.
@@ -67,8 +69,11 @@ CAT_COLOR = dict(zip(CATS, [*PALETTE[:7], "#9a9a9a"], strict=True))  # цвет 
 lab = pd.read_csv(FIXTURES_DIR / "why_stopped_labelled.csv")
 hold = lab[lab.split == "holdout"].copy()
 hold["pred"] = hold.why_stopped.map(classify)
+dev = lab[lab.split == "dev"].copy()
+dev_acc = float((dev.why_stopped.map(classify) == dev.label).mean())
 acc = float((hold.pred == hold.label).mean())
 acc_ci = wilson(int((hold.pred == hold.label).sum()), len(hold))
+print(f"Точность на dev (рабочая выборка, {len(dev)} текстов): {ru_pct(dev_acc)}")
 print(
     f"Точность на holdout: {ru_pct(acc)} ({len(hold)} текстов; 95% ДИ "
     f"{ru_pct(acc_ci['low'])}–{ru_pct(acc_ci['high'])})"
@@ -256,6 +261,7 @@ record(
     covid_share_by_year=covid_by_year,
     covid_peak_year=peak_y,
     classifier_holdout_accuracy_ci=acc_ci,
+    classifier_dev_accuracy=dev_acc,
     **acc_dict,
 )
 top = max(CATS, key=lambda c: share_by_category[c]["value"])
@@ -270,7 +276,10 @@ record(
     safety_share=ru_pct(share_by_category["safety"]["value"]),
     efficacy_share=ru_pct(share_by_category["efficacy"]["value"]),
     other_reason_share=ru_pct(share_by_category["other"]["value"]),
-    classifier_accuracy=ru_pct(acc, 0),
+    classifier_accuracy=(
+        f"{ru_pct(acc, 0)} на {len(hold)} отложенных текстах "
+        f"(на рабочей выборке {ru_pct(dev_acc, 0)})"
+    ),
 )
 
 # %% [markdown]
@@ -289,6 +298,8 @@ Markdown(
     f"({ru_pct(share_by_sponsor[ind]['business']['value'])} против "
     f"{ru_pct(share_by_sponsor[oth]['business']['value'])}). Ограничения: текст пишет сам "
     f"спонсор, причина указана лишь у {ru_pct(share_with_reason)} остановленных; "
-    f"классификатор на holdout даёт {ru_pct(acc)} точности, а {ru_pct(share_by_category['other']['value'])} "
+    f"классификатор даёт {ru_pct(acc, 0)} точности на {len(hold)} отложенных текстах "
+    f"({ru_pct(dev_acc, 0)} на рабочей выборке; разметку и правила делал один человек, так что "
+    f"цифра на holdout оптимистична), а {ru_pct(share_by_category['other']['value'])} "
     f"текстов остаются в «прочем», так что доли — оценка, а не точный подсчёт."
 )

@@ -186,7 +186,10 @@ for name, mask, col in (
     ax.hist(x, bins=bins, weights=np.full(len(x), 100 / len(x)), histtype="step", color=col,
             linewidth=1.8, label=f"{name} (n={ru_int(len(x))})")  # fmt: skip
 ax.axvline(365, color=GREY, linestyle="--", linewidth=1)
-ax.text(375, ax.get_ylim()[1] * 0.92, "365 дней", color="#555", fontsize=9)
+ax.annotate(
+    "365 дней", xy=(365, ax.get_ylim()[1] * 0.55), xytext=(700, ax.get_ylim()[1] * 0.55),
+    color="#555", fontsize=9, va="center", arrowprops={"arrowstyle": "->", "color": "#888"},
+)  # fmt: skip
 ax.set_xlabel(
     "Дней от основного завершения до публикации результатов (правее 2160 — в последнем столбце)"
 )
@@ -264,8 +267,16 @@ record(
 )
 record(
     "headline",
-    no_results_share=ru_pct(share_no_results["value"]),
+    no_results_share=ru_pct(share_no_results_to2024["value"]),
+    no_results_share_ci=(
+        f"{ru_pct(share_no_results_to2024['low'])}–{ru_pct(share_no_results_to2024['high'])}"
+    ),
     adjusted_or=ru_num(or_adj["value"], 2),
+    adjusted_or_text=(
+        f"у индустриальных спонсоров шансы выложить результаты в {ru_num(or_adj['value'], 1)} раза "
+        f"выше (95% ДИ {ru_num(or_adj['low'], 1)}–{ru_num(or_adj['high'], 1)}), "
+        "с поправкой на фазу, область и год"
+    ),
     median_delay_days=ru_int(median_delay),
 )
 # Числа, которые обязана содержать записка (ключи словаря `headline`).
@@ -273,7 +284,7 @@ record(
     "headline_memo",
     keys=[
         "n_studies", "stopped_share", "enrollment_share", "gini_scorecard",
-        "no_results_share", "adjusted_or",
+        "no_results_share", "adjusted_or", "adjusted_or_text",
     ],
 )  # fmt: skip
 
@@ -285,15 +296,18 @@ ind_s = by_sponsor_class["INDUSTRY"]["share_without_results"]["value"]
 oth_s = by_sponsor_class["OTHER"]["share_without_results"]["value"]
 Markdown(
     f"**Для регулятора и для организаций, финансирующих исследования.** Среди "
-    f"{ru_int(n_completed)} завершённых интервенционных исследований без результатов в "
-    f"реестре остаются {ru_pct(share_no_results['value'])} (95% ДИ "
-    f"{ru_pct(share_no_results['low'])}–{ru_pct(share_no_results['high'])}); у индустрии "
-    f"{ru_pct(ind_s)}, у прочих спонсоров {ru_pct(oth_s)}. После поправки на фазу, область и "
-    f"год завершения отношение шансов выложить результаты у индустрии "
-    f"{ru_num(or_adj['value'], 2)} (ДИ {ru_num(or_adj['low'], 2)}–{ru_num(or_adj['high'], 2)}), "
+    f"{ru_int(len(old))} завершённых в 2008–2024 годах интервенционных исследований без "
+    f"результатов в реестре остаются {ru_pct(share_no_results_to2024['value'])} (95% ДИ "
+    f"{ru_pct(share_no_results_to2024['low'])}–{ru_pct(share_no_results_to2024['high'])}; "
+    f"за всё время — {ru_pct(share_no_results['value'])}). Это не доля нарушителей: обязанность "
+    f"публиковать результаты есть не у всех исследований. По типам спонсоров (все годы) без "
+    f"результатов остаются {ru_pct(ind_s)} у индустрии и {ru_pct(oth_s)} у прочих. После "
+    f"поправки на фазу, область и год завершения отношение шансов выложить результаты у "
+    f"индустрии {ru_num(or_adj['value'], 2)} (ДИ {ru_num(or_adj['low'], 2)}–"
+    f"{ru_num(or_adj['high'], 2)}), "
     f"то есть различие сохраняется, но это связь, а не доказательство причины. Медианная "
     f"задержка публикации — {ru_int(median_delay)} дн., в пределах года укладывается "
     f"{ru_pct(share_within_year['value'])}. Ограничения: обязанность публиковать результаты "
-    f"есть не у всех исследований, так что доля «без результатов» не равна доле нарушений; "
-    f"цитирования и связь со статьями зависят от полноты ссылок и сопоставления с OpenAlex."
+    f"есть не у всех исследований, так что доля «без результатов» не равна доле нарушений, "
+    f"а различие между спонсорами — связь, а не причина; цитирования и связь со статьями зависят от полноты ссылок и сопоставления с OpenAlex."
 )

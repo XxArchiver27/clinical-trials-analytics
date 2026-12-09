@@ -262,6 +262,11 @@ ax.plot(cal_cb.p, cal_cb.y, "s-", color=ORANGE, label="CatBoost", linewidth=1.5)
 ax.set_xlabel("Средняя предсказанная вероятность остановки")
 ax.set_ylabel("Фактическая доля остановленных")
 ax.set_title("Калибровка на тесте (10 корзин равной численности)")
+lim = max(cal_card.p.max(), cal_card.y.max(), cal_cb.p.max(), cal_cb.y.max()) * 1.05
+lo = min(cal_card.p.min(), cal_card.y.min(), cal_cb.p.min(), cal_cb.y.min()) * 0.9
+ax.set_xlim(lo, lim)
+ax.set_ylim(lo, lim)
+ax.set_aspect("equal")
 ax.legend(loc="upper left")
 save_fig(fig, "03_calibration")
 plt.show()

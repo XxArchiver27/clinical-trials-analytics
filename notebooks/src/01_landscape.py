@@ -126,7 +126,9 @@ by_year = q(
     """
 )
 n_with_start = int(q("select count(*) n from marts.fct_studies where start_year is not null").n[0])
-peak = by_year.loc[by_year.n.idxmax()]
+# пик ищем только по полным годам: у текущего года в реестре есть и плановые старты
+full_years = by_year[by_year.start_year < int(SNAPSHOT_DATE[:4])]
+peak = full_years.loc[full_years.n.idxmax()]
 print(f"Пик по году старта: {int(peak.start_year)} ({ru_int(peak.n)} исследований)")
 
 fig, ax = plt.subplots()

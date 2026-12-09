@@ -1,8 +1,9 @@
 {
   "headline": {
     "adjusted_or": "3,08",
+    "adjusted_or_text": "у индустриальных спонсоров шансы выложить результаты в 3,1 раза выше (95% ДИ 3,0–3,2), с поправкой на фазу, область и год",
     "area_other_share": "24%",
-    "classifier_accuracy": "97%",
+    "classifier_accuracy": "97% на 100 отложенных текстах (на рабочей выборке 90%)",
     "efficacy_share": "5,0%",
     "enrollment_share": "32,8%",
     "gini_catboost": "0,30",
@@ -11,7 +12,8 @@
     "median_delay_days": "655",
     "n_interventional": "469 656",
     "n_studies": "615 411",
-    "no_results_share": "76,0%",
+    "no_results_share": "72,3%",
+    "no_results_share_ci": "72,2%–72,5%",
     "other_reason_share": "21,7%",
     "psi": "0,11",
     "safety_share": "3,7%",
@@ -27,7 +29,8 @@
       "enrollment_share",
       "gini_scorecard",
       "no_results_share",
-      "adjusted_or"
+      "adjusted_or",
+      "adjusted_or_text"
     ]
   },
   "landscape": {
@@ -138,7 +141,7 @@
     "n_stopped_interventional": 44394,
     "n_studies": 615411,
     "n_with_locations": 554084,
-    "peak_start_year": 2026,
+    "peak_start_year": 2024,
     "share_area_other": {
       "value": 0.23925
     },
@@ -291,6 +294,7 @@
     ]
   },
   "why_stopped": {
+    "classifier_dev_accuracy": 0.904167,
     "classifier_holdout_accuracy": 0.97,
     "classifier_holdout_accuracy_ci": {
       "high": 0.989745,
