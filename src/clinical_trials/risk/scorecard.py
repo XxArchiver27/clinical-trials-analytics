@@ -6,9 +6,10 @@ Conventions
   Empty cells are smoothed: 0.5 is added to each bin's event and non-event counts, and the
   totals grow by 0.5 per bin, so shares stay well-defined (`smooth` in `woe_iv`).
 * IV = sum over bins of (share_non_events - share_events) * WoE.
-* Missing values form their own bin "missing". Numeric features use quantile bins, merged
+* Missing values form their own bin "(missing)". Numeric features use quantile bins, merged
   with neighbours until WoE is monotone and every bin holds >= `min_share` of rows;
-  categorical features send rare categories (< `min_share`) to "other".
+  categorical features send rare categories (< `min_share`) to "(rare)". The parentheses keep
+  these sentinels distinct from real category values such as "OTHER".
 * The model is a logistic regression of the event on the WoE-transformed features:
   logit P(stopped) = b0 + sum_j b_j * WoE_j.
 * Points follow the credit-scoring convention, HIGHER points = LOWER risk of being stopped:
@@ -20,6 +21,8 @@ Conventions
 
 from __future__ import annotations
 
+import warnings
+
 import numpy as np
 import pandas as pd
 from sklearn.linear_model import LogisticRegression
@@ -28,8 +31,8 @@ from sklearn.metrics import roc_auc_score
 BASE_POINTS = 600.0
 BASE_ODDS = 50.0  # completed : stopped
 PDO = 20.0
-MISSING = "missing"
-OTHER = "other"
+MISSING = "(missing)"
+OTHER = "(rare)"
 
 
 def woe_iv(events, nonevents, smooth: float = 0.5) -> pd.DataFrame:
@@ -178,6 +181,14 @@ class Scorecard:
             self.bins_[f], self.labellers_[f] = bins, label
             self.woe_maps_[f] = dict(zip(bins["bin"], bins["woe"], strict=True))
         self.model_ = LogisticRegression(C=self.C, max_iter=1000).fit(self._woe_matrix(X), y)
+        positive = [f for f, c in zip(self.features_, self.model_.coef_[0], strict=True) if c > 0]
+        if positive:
+            warnings.warn(
+                f"positive coefficient on WoE for {positive}: their points run against the "
+                "event rate (typically collinear features); inspect points_table()",
+                UserWarning,
+                stacklevel=2,
+            )
         return self
 
     def predict_proba(self, X: pd.DataFrame) -> np.ndarray:

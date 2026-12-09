@@ -1,5 +1,6 @@
 import numpy as np
 import pandas as pd
+import pytest
 
 from clinical_trials.risk import scorecard as sc
 
@@ -40,9 +41,29 @@ def test_woe_monotonic_for_numeric():
 def test_woe_missing_and_other_bins():
     X, y = _synthetic()
     x = X["x"].mask(np.arange(len(X)) % 10 == 0)
-    assert "missing" in set(sc.woe_bins(x, y)["bin"])
+    assert "(missing)" in set(sc.woe_bins(x, y)["bin"])
     cat = X["cat"].where(np.arange(len(X)) % 50 != 0, "rare")
-    assert "other" in set(sc.woe_bins(cat, y, min_share=0.05)["bin"])
+    assert "(rare)" in set(sc.woe_bins(cat, y, min_share=0.05)["bin"])
+
+
+def test_sentinels_do_not_clash_with_real_categories():
+    X, y = _synthetic()
+    cat = (
+        X["cat"].where(np.arange(len(X)) % 3 != 0, "OTHER").where(np.arange(len(X)) % 50 != 0, "z")
+    )
+    bins = set(sc.woe_bins(cat, y, min_share=0.05)["bin"])
+    assert {"OTHER", "(rare)"} <= bins
+
+
+def test_fit_warns_on_positive_coefficient():
+    rng = np.random.default_rng(3)
+    n = 20000
+    a = rng.normal(size=n)
+    b = a + rng.normal(scale=0.3, size=n)
+    y = pd.Series(rng.random(n) < 1 / (1 + np.exp(-(-1.5 + 1.5 * (a - 0.9 * b))))).astype(int)
+    X = pd.DataFrame({"a": a, "b": b})
+    with pytest.warns(UserWarning, match="positive coefficient"):
+        sc.Scorecard().fit(X, y)
 
 
 def test_iv_known_value():
@@ -60,7 +81,7 @@ def test_points_table_monotonic_in_risk():
     card = sc.Scorecard().fit(X, y)
     t = card.points_table()
     for feat in ("x", "cat"):
-        sub = t[(t.feature == feat) & (t.bin != "missing")].sort_values("event_rate")
+        sub = t[(t.feature == feat) & (t.bin != "(missing)")].sort_values("event_rate")
         assert (np.diff(sub["points"]) <= 1e-9).all()  # riskier bin -> fewer points
     p = card.predict_proba(X)
     assert sc.gini(y, p) > 0.3
