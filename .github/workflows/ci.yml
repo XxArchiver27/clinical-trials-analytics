@@ -46,7 +46,7 @@ jobs:
         with:
           python-version: "3.11"
       - run: uv sync --all-groups
-      - run: uv run python -m clinical_trials.ingest.run --mode fixtures --skip-download
+      - run: uv run python -m clinical_trials.ingest.run --mode fixtures
       - run: uv run dbt build
         working-directory: dbt
       - run: uv run pytest -q -m postgres
