@@ -23,7 +23,7 @@ FINDINGS = {
     },
     "results_reporting": {
         "share_completed_without_results_2008_2024": {"value": 0.723459},
-        "adjusted_or_industry_vs_other": {"value": 3.083351},
+        "adjusted_or_industry_vs_other": {"value": 3.083351, "low": 3.006, "high": 3.162},
         "median_results_delay_days": 655.0,
     },
     "risk_model": {
@@ -56,7 +56,8 @@ TABLES = {
             "Тип спонсора": ["индустрия", "NIH"],
             "Итоговых исследований": [50, 40],
             "Доля остановленных": [0.2, 0.1],
-            "Доля без результатов": [0.6, 0.7],
+            "Доля без результатов, 2008–2024": [0.5, 0.4],
+            "Доля без результатов, все годы (вкл. до 2008)": [0.6, 0.7],
         }
     ),
     "Модель риска": pd.DataFrame(
@@ -110,3 +111,54 @@ def test_has_conditional_formatting_and_chart(wb):
     assert len(wb["Спонсоры"].conditional_formatting) >= 1
     assert wb["Области"]["D2"].number_format == "0.0%"
     assert wb["Области"]["D2"].value == 0.25
+    sp = [c.value for c in wb["Спонсоры"][1]]
+    assert "Доля без результатов, 2008–2024" in sp
+    for name, col in (("Области", "D"), ("Причины остановки", "C")):
+        ref = wb[name]._charts[0].series[0].val.numRef.f
+        assert f"${col}$2" in ref and "$A" not in ref
+
+
+def test_sponsors_table_window_and_omitted():
+    final = pd.DataFrame(
+        {
+            "lead_sponsor_class": ["INDUSTRY", "UNKNOWN"],
+            "n_final": [2000, 50],
+            "n_stopped": [300, 5],
+        }
+    )
+    res = pd.DataFrame(
+        {
+            "lead_sponsor_class": ["INDUSTRY", "UNKNOWN"],
+            "n_completed": [1800, 43],
+            "n_no_results": [1000, 30],
+            "n_w": [1500, 40],
+            "n_no_results_w": [700, 20],
+        }
+    )
+    t = excel.sponsors_table(final, res)
+    assert t["Тип спонсора"].tolist() == ["индустрия"]
+    assert t.at[0, "Доля без результатов, 2008–2024"] == pytest.approx(700 / 1500)
+    assert "UNKNOWN 43" in t.attrs["notes"][1]
+
+
+def test_scorecard_view_labels():
+    pts = pd.DataFrame(
+        {
+            "feature": ["phase_group", "intervention_types"],
+            "bin": ["(rare)", "DRUG|OTHER"],
+            "n": [10, 10],
+            "events": [2, 3],
+            "event_rate": [0.2, 0.3],
+            "woe": [0.1, -0.1],
+            "points": [50.0, 45.0],
+        }
+    )
+    v = excel.scorecard_view(pts, 10)
+    assert v["Признак"].tolist() == ["фаза", "типы вмешательств"]
+    assert v["Корзина"].tolist() == ["(редкие значения)", "препарат + прочее"]
+
+
+def test_rebuild_is_byte_identical(tmp_path):
+    a = excel.build_summary(FINDINGS, TABLES, tmp_path / "a.xlsx").read_bytes()
+    b = excel.build_summary(FINDINGS, TABLES, tmp_path / "b.xlsx").read_bytes()
+    assert a == b
