@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Клинические исследования: интерактивный дашборд</title>
+<meta name="description" content="Интерактивный обзор реестра ClinicalTrials.gov: остановленные исследования, причины остановки, модель риска при регистрации, публикация результатов.">
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f6f6f6; --surface: #ffffff; --text: #191919; --text-2: #666666;
+  --grid: #e6e6e6; --border: #d9d9d9; --accent: #1757ac; --ghost: #efefef;
+  --c1: #257de0; --c2: #f47230; --c3: #00b894; --c4: #f2a600;
+  --c5: #ee7fac; --c6: #008a17; --c7: #6a4ce2; --c8: #ec4647; --grey: #9a9a9a;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #101010; --surface: #191919; --text: #efefef; --text-2: #9c9c9c;
+    --grid: #2d2d2d; --border: #3a3a3a; --accent: #84b9f3; --ghost: #262626;
+    --c1: #338ced; --c2: #e76624; --c3: #00a888; --c4: #d28e05;
+    --c5: #e24d8b; --c6: #0aac23; --c7: #9887ef; --c8: #eb6263; --grey: #8a8a8a;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 var(--font); }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 16px; }
+h1 { font-size: 22px; margin: 8px 0 2px; }
+h2 { font-size: 18px; margin: 4px 0 8px; }
+h3 { font-size: 15px; margin: 0 0 2px; }
+.lead, .sub, .note { color: var(--text-2); margin: 0; }
+.sub, .note { font-size: 13px; }
+.note { margin-top: 6px; }
+a { color: var(--accent); }
+.filters { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: end; margin: 14px 0 6px;
+  padding: 10px 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+.filters label { display: flex; flex-direction: column; font-size: 12px; color: var(--text-2); gap: 2px; }
+select, button { font: inherit; font-size: 14px; color: var(--text); background: var(--surface);
+  border: 1px solid var(--border); border-radius: 6px; padding: 5px 8px; max-width: 100%; }
+button { cursor: pointer; } button:hover, select:hover { background: var(--ghost); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#status { font-size: 13px; color: var(--text-2); margin: 4px 2px 10px; min-height: 20px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 14px; }
+.tabs button { border: 0; border-bottom: 2px solid transparent; border-radius: 6px 6px 0 0; background: none; padding: 8px 14px; color: var(--text-2); }
+.tabs button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); font-weight: 600; }
+.panel[hidden] { display: none; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.tile { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+.tile .v { font-size: 26px; font-weight: 600; line-height: 1.2; }
+.tile .l { font-size: 13px; color: var(--text-2); }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin: 0 0 14px; }
+.chart { width: 100%; min-height: 120px; }
+.chart.dim { opacity: .5; }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0; font-size: 13px; color: var(--text-2); }
+details { margin-top: 6px; font-size: 13px; }
+summary { cursor: pointer; color: var(--text-2); }
+.tw { overflow-x: auto; max-height: 320px; overflow-y: auto; margin-top: 6px; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: 3px 8px; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; position: sticky; left: 0; background: var(--surface); }
+thead th { position: sticky; top: 0; background: var(--surface); }
+.callout { border-left: 3px solid var(--accent); padding: 4px 10px; margin: 8px 0; background: var(--ghost); border-radius: 0 6px 6px 0; }
+footer { color: var(--text-2); font-size: 13px; padding: 16px 0 32px; border-top: 1px solid var(--border); margin-top: 8px; }
+@media (max-width: 600px) { .wrap { padding: 10px; } h1 { font-size: 19px; } .tile .v { font-size: 22px; } .tabs button { padding: 8px 9px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Клинические исследования: интерактивный дашборд</h1>
+  <p class="lead">По данным реестра ClinicalTrials.gov на <span class="snap">2026-12-09</span>. Выводы описывают связи, а не причины, и не являются медицинскими рекомендациями.</p>
+</header>
+
+<form class="filters" id="filters" aria-label="Фильтры" onsubmit="return false">
+  <label>Область<select id="f-area"></select></label>
+  <label>Фаза<select id="f-phase"></select></label>
+  <label>Тип спонсора<select id="f-sponsor"></select></label>
+  <label>Год старта: с<select id="f-y0"></select></label>
+  <label>по<select id="f-y1"></select></label>
+  <button type="button" id="f-reset">Сбросить</button>
+</form>
+<div id="status" role="status" aria-live="polite">Загрузка данных…</div>
+
+<div class="tabs" role="tablist" aria-label="Разделы">
+  <button role="tab" id="t-overview" aria-controls="p-overview" aria-selected="true">Обзор</button>
+  <button role="tab" id="t-stops" aria-controls="p-stops" aria-selected="false" tabindex="-1">Почему останавливают</button>
+  <button role="tab" id="t-risk" aria-controls="p-risk" aria-selected="false" tabindex="-1">Риск</button>
+  <button role="tab" id="t-results" aria-controls="p-results" aria-selected="false" tabindex="-1">Результаты</button>
+</div>
+
+<section class="panel" id="p-overview" role="tabpanel" aria-labelledby="t-overview">
+  <div class="tiles" id="tiles-overview"></div>
+  <figure class="card" id="c-years"></figure>
+  <figure class="card" id="c-areas"></figure>
+  <figure class="card" id="c-regs"></figure>
+</section>
+
+<section class="panel" id="p-stops" role="tabpanel" aria-labelledby="t-stops" hidden>
+  <p class="callout" id="stops-caveat"></p>
+  <figure class="card" id="c-cat"></figure>
+  <figure class="card" id="c-catsplit"></figure>
+</section>
+
+<section class="panel" id="p-risk" role="tabpanel" aria-labelledby="t-risk" hidden>
+  <div class="card" id="model-card"></div>
+  <figure class="card" id="c-iv"></figure>
+  <figure class="card" id="c-stopdim"></figure>
+  <figure class="card" id="c-stopyear"></figure>
+</section>
+
+<section class="panel" id="p-results" role="tabpanel" aria-labelledby="t-results" hidden>
+  <div class="tiles" id="tiles-results"></div>
+  <p class="callout" id="results-note"></p>
+  <figure class="card" id="c-resp"></figure>
+  <figure class="card" id="c-resyear"></figure>
+</section>
+
+<footer>
+  <p>Данные: реестр ClinicalTrials.gov (срез <span class="snap">2026-12-09</span>), цитирования публикаций — OpenAlex. Все показатели посчитаны по одному срезу; агрегаты без строк исследований и идентификаторов.</p>
+  <p>Код и методика: <a href="#" id="repo-link">репозиторий на GitHub</a> (ссылка появится после публикации репозитория). Конвейер: реестр → DuckDB → PostgreSQL → dbt → ноутбуки → этот дашборд.</p>
+</footer>
+</div>
+
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
+<script>
+"use strict";
+// Данные: data/area_year.json, data/stop_reasons.json, data/results.json, data/registrations.json, data/kpi.json
+const FILES = ["area_year", "stop_reasons", "results", "registrations", "kpi"];
+const $ = (s) => document.querySelector(s);
+const RU = {
+  phase: { early_phase1: "ранняя фаза 1", phase1: "фаза 1", phase1_2: "фаза 1/2", phase2: "фаза 2",
+    phase2_3: "фаза 2/3", phase3: "фаза 3", phase4: "фаза 4", na: "без фазы (N/A)" },
+  sponsor: { INDUSTRY: "индустрия", OTHER: "прочие (университеты, клиники)", NIH: "NIH",
+    OTHER_GOV: "прочие гос. структуры", FED: "федеральные (США)", NETWORK: "сети", UNKNOWN: "не указан / индивидуальный" },
+  cat: { enrollment: "набор участников", funding: "финансирование", business: "решение спонсора / бизнес",
+    safety: "безопасность", efficacy: "эффективность", covid19: "COVID-19",
+    operational: "организация / логистика", other: "прочее / неинформативно" },
+  feat: { allocation: "распределение по группам", area: "область", intervention_types: "типы вмешательства",
+    lead_sponsor_class: "тип спонсора", masking: "маскирование", n_conditions: "число состояний",
+    n_interventions: "число вмешательств", phase_group: "фаза", primary_purpose: "цель исследования",
+    registration_year: "год регистрации", sponsor_prior_studies: "прежние исследования спонсора" },
+  out: { completed: "завершено", stopped: "остановлено", active: "активно", other: "прочее" },
+};
+// цвет следует сущности (как в analysis.PALETTE): индекс слота --c1..--c8 или серый
+const SLOT = {
+  out: { completed: 1, stopped: 2, active: 3, other: 0 },
+  cat: { enrollment: 1, funding: 2, business: 3, safety: 4, efficacy: 5, covid19: 6, operational: 7, other: 0 },
+  sponsor: { INDUSTRY: 1, NIH: 2, FED: 3, NETWORK: 4, OTHER_GOV: 5, OTHER: 6, UNKNOWN: 0 },
+};
+const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const colour = (kind, key) => css(SLOT[kind][key] ? "--c" + SLOT[kind][key] : "--grey");
+const NEUTRAL_BLUE = () => css("--c1"), STOP_ORANGE = () => css("--c2");
+const fmtI = (n) => Math.round(n).toLocaleString("ru-RU");
+const fmtP = (v, d = 1) => (v * 100).toFixed(d).replace(".", ",") + "%";
+const yl = (y) => (y === 1997 ? "нет даты" : y === 1998 ? "до 1999" : y === 2027 ? "2027+" : String(y));
+const MIN_N = 30; // меньше этого знаменателя долю не показываем
+let D = {}, K = {};
+const st = { area: "", phase: "", sponsor: "", y0: 1997, y1: 2027, tab: "overview", split: "sponsor", dim: "area", trend: "all" };
+
+function wilson(k, n) {
+  const z = 1.96, p = k / n, d = 1 + z * z / n, c = p + z * z / (2 * n);
+  const h = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n));
+  return { v: p, lo: (c - h) / d, hi: (c + h) / d };
+}
+function pick(c) { // индексы строк куба, прошедших фильтры
+  const a = st.area === "" ? -1 : c.dims.area.indexOf(st.area);
+  const p = st.phase === "" ? -1 : c.dims.phase.indexOf(st.phase);
+  const s = st.sponsor === "" ? -1 : c.dims.sponsor.indexOf(st.sponsor);
+  const out = [];
+  for (let i = 0; i < c.y.length; i++) {
+    if (c.y[i] < st.y0 || c.y[i] > st.y1) continue;
+    if ((a >= 0 && c.a[i] !== a) || (p >= 0 && c.p[i] !== p) || (s >= 0 && c.s[i] !== s)) continue;
+    out.push(i);
+  }
+  return out;
+}
+function group(c, rows, by, ms) { // сумма мер по ключу (a/p/s/y)
+  const g = new Map();
+  for (const i of rows) {
+    const key = c[by][i];
+    let o = g.get(key);
+    if (!o) { o = {}; ms.forEach((m) => (o[m] = 0)); g.set(key, o); }
+    ms.forEach((m) => (o[m] += c[m][i]));
+  }
+  return g;
+}
+const dimName = { a: (c, k) => c.dims.area[k], p: (c, k) => RU.phase[c.dims.phase[k]], s: (c, k) => RU.sponsor[c.dims.sponsor[k]] };
+const dimCode = { a: (c, k) => c.dims.area[k], p: (c, k) => c.dims.phase[k], s: (c, k) => c.dims.sponsor[k] };
+
+function layout(o = {}) {
+  const grid = css("--grid"), t2 = css("--text-2");
+  const ax = (x = {}) => Object.assign({ gridcolor: grid, linecolor: grid, zerolinecolor: grid, tickcolor: grid,
+    tickfont: { color: t2, size: 12 }, automargin: true, fixedrange: true }, x);
+  return Object.assign({
+    paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)", separators: ", ",
+    font: { family: css("--font"), size: 12, color: t2 }, margin: { l: 8, r: 12, t: 8, b: 8 },
+    hoverlabel: { bgcolor: css("--surface"), bordercolor: grid, font: { color: css("--text"), size: 12 }, align: "left" },
+    legend: { orientation: "h", y: -0.22, x: 0, font: { color: t2, size: 12 } }, bargap: 0.35,
+  }, o, { xaxis: ax(o.xaxis), yaxis: ax(o.yaxis) });
+}
+function inkOn(hex) { // белый или почти чёрный на заливке
+  const m = hex.replace("#", ""), v = [0, 2, 4].map((i) => parseInt(m.substr(i, 2), 16) / 255)
+    .map((x) => (x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4)));
+  return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2] > 0.3 ? "#191919" : "#ffffff";
+}
+function frame(id, title, sub) { // каркас карточки: заголовок, подпись, график, примечание, таблица
+  const f = $("#" + id);
+  if (f.dataset.ready) return f;
+  f.dataset.ready = "1";
+  f.innerHTML = '<h3></h3><p class="sub"></p><div class="tools"></div><div class="chart" role="img"></div>' +
+    '<p class="note"></p><details><summary>Таблица данных</summary><div class="tw"></div></details>';
+  f.querySelector("h3").textContent = title;
+  f.querySelector(".sub").textContent = sub || "";
+  f.querySelector(".chart").setAttribute("aria-label", title);
+  return f;
+}
+function setTable(f, head, rows) {
+  const t = document.createElement("table"), th = t.createTHead().insertRow();
+  head.forEach((h) => { const c = document.createElement("th"); c.textContent = h; th.appendChild(c); });
+  const tb = t.createTBody();
+  rows.forEach((r) => { const tr = tb.insertRow(); r.forEach((v) => (tr.insertCell().textContent = v)); });
+  f.querySelector(".tw").replaceChildren(t);
+}
+function draw(f, traces, lay, note) {
+  const el = f.querySelector(".chart");
+  Plotly.react(el, traces, lay, { displayModeBar: false, responsive: true });
+  f.querySelector(".note").textContent = note || "";
+}
+function empty(f, msg) {
+  Plotly.purge(f.querySelector(".chart"));
+  f.querySelector(".chart").innerHTML = "";
+  f.querySelector(".note").textContent = msg;
+  f.querySelector(".tw").replaceChildren();
+}
+function selectTools(f, key, options) { // переключатель разреза внутри карточки
+  const t = f.querySelector(".tools");
+  if (t.dataset.ready) return;
+  t.dataset.ready = "1";
+  const l = document.createElement("label"), s = document.createElement("select");
+  l.append("Разрез: ", s);
+  options.forEach(([v, n]) => s.add(new Option(n, v)));
+  s.value = st[key];
+  s.addEventListener("change", () => { st[key] = s.value; render(); });
+  t.appendChild(l);
+}
+// столбики долей с 95% ДИ: items = [{label, k, n, color}]
+function shareBars(f, items, xTitle, what) {
+  const rows = items.filter((d) => d.n >= MIN_N).map((d) => Object.assign({ w: wilson(d.k, d.n) }, d))
+    .sort((a, b) => b.w.v - a.w.v);
+  if (!rows.length) return empty(f, "В выбранном срезе слишком мало исследований (знаменатель меньше " + MIN_N + ").");
+  const y = rows.map((d) => d.label), x = rows.map((d) => d.w.v * 100);
+  const hover = rows.map((d) => "<b>" + d.label + "</b><br>" + what + ": <b>" + fmtP(d.w.v) + "</b> (" + fmtI(d.k) + " из " +
+    fmtI(d.n) + ")<br>95% ДИ " + fmtP(d.w.lo) + "–" + fmtP(d.w.hi));
+  const bar = { type: "bar", orientation: "h", x, y, hovertext: hover, hoverinfo: "text", showlegend: false,
+    marker: { color: rows.map((d) => d.color), line: { color: css("--surface"), width: 1 } },
+    error_x: { type: "data", symmetric: false, array: rows.map((d) => (d.w.hi - d.w.v) * 100),
+      arrayminus: rows.map((d) => (d.w.v - d.w.lo) * 100), color: css("--text-2"), thickness: 1, width: 3 } };
+  const lab = { type: "scatter", mode: "text", x: rows.map((d) => d.w.hi * 100), y, text: rows.map((d) => fmtP(d.w.v)),
+    textposition: "middle right", textfont: { color: css("--text"), size: 12 }, hoverinfo: "skip", showlegend: false, cliponaxis: false };
+  const max = Math.max(...rows.map((d) => d.w.hi * 100));
+  draw(f, [bar, lab], layout({ height: 70 + rows.length * 28, margin: { l: 8, r: 36, t: 8, b: 8 },
+    xaxis: { title: { text: xTitle, font: { size: 12 } }, ticksuffix: "%", range: [0, max * 1.2], rangemode: "tozero" },
+    yaxis: { autorange: "reversed", ticks: "" } }), "");
+  setTable(f, ["Группа", "Всего", "Из них", "Доля", "95% ДИ"],
+    rows.map((d) => [d.label, fmtI(d.n), fmtI(d.k), fmtP(d.w.v), fmtP(d.w.lo) + "–" + fmtP(d.w.hi)]));
+}
+// линия доли по годам старта с полосой 95% ДИ
+function shareLine(f, byYear, color, yTitle, what, shade) {
+  const ys = [...byYear.keys()].sort((a, b) => a - b).filter((y) => byYear.get(y).n >= MIN_N);
+  if (!ys.length) return empty(f, "В выбранном срезе слишком мало исследований.");
+  const w = ys.map((y) => wilson(byYear.get(y).k, byYear.get(y).n)), x = ys.map(yl);
+  const hover = ys.map((y, i) => "<b>" + yl(y) + "</b><br>" + what + ": <b>" + fmtP(w[i].v) + "</b> (" + fmtI(byYear.get(y).k) + " из " +
+    fmtI(byYear.get(y).n) + ")<br>95% ДИ " + fmtP(w[i].lo) + "–" + fmtP(w[i].hi));
+  const band = { type: "scatter", x: [...x, ...x.slice().reverse()], y: [...w.map((d) => d.hi * 100), ...w.map((d) => d.lo * 100).reverse()],
+    fill: "toself", fillcolor: color, opacity: 0.12, line: { width: 0 }, hoverinfo: "skip", showlegend: false };
+  const line = { type: "scatter", mode: "lines+markers", x, y: w.map((d) => d.v * 100), hovertext: hover, hoverinfo: "text", showlegend: false,
+    line: { color, width: 2 }, marker: { color, size: 7, line: { color: css("--surface"), width: 2 } } };
+  const shapes = [], ann = [];
+  if (shade && ys.includes(shade)) {
+    shapes.push({ type: "rect", xref: "x", yref: "paper", x0: String(shade), x1: yl(ys[ys.length - 1]), y0: 0, y1: 1,
+      fillcolor: css("--grid"), opacity: 0.5, line: { width: 0 }, layer: "below" });
+  }
+  draw(f, [band, line], layout({ height: 300, hovermode: "x", shapes, annotations: ann,
+    xaxis: { type: "category", title: { text: "Год старта исследования", font: { size: 12 } }, nticks: 10 },
+    yaxis: { title: { text: yTitle, font: { size: 12 } }, ticksuffix: "%", rangemode: "tozero" } }), "");
+  setTable(f, ["Год старта", "Всего", "Из них", "Доля", "95% ДИ"],
+    ys.map((y, i) => [yl(y), fmtI(byYear.get(y).n), fmtI(byYear.get(y).k), fmtP(w[i].v), fmtP(w[i].lo) + "–" + fmtP(w[i].hi)]));
+}
+
+/* ---------- Обзор ---------- */
+function renderOverview() {
+  const h = K.headline, c = D.area_year, rows = pick(c);
+  const tot = rows.reduce((s, i) => s + c.n[i], 0);
+  $("#status").textContent = "Выбрано фильтрами: " + fmtI(tot) + " исследований из " + h.n_studies + ".";
+  const tile = (v, l) => '<div class="tile"><div class="v">' + v + '</div><div class="l">' + l + "</div></div>";
+  $("#tiles-overview").innerHTML = tile(h.n_studies, "исследований в реестре на срез (весь реестр)") +
+    tile(h.n_interventional, "интервенционных исследований") +
+    tile(h.stopped_share, "остановлено среди итоговых интервенционных (95% ДИ " + h.stopped_share_ci + ")") +
+    tile(h.no_results_share, "завершённых в 2008–2024 без результатов в реестре (95% ДИ " + h.no_results_share_ci + ")");
+  // исследования по годам старта, столбцы по исходу
+  let f = frame("c-years", "Исследования по году старта и исходу", "Число исследований, шт. Фильтры применены; «нет даты» — старт не указан; 2027+ — запланированные.");
+  const g = group(c, rows, "y", ["n", "n_completed", "n_stopped", "n_active"]);
+  const ys = [...g.keys()].sort((a, b) => a - b), x = ys.map(yl);
+  const series = [["completed", (o) => o.n_completed], ["stopped", (o) => o.n_stopped], ["active", (o) => o.n_active],
+    ["other", (o) => o.n - o.n_completed - o.n_stopped - o.n_active]];
+  const traces = series.map(([k, fn]) => ({ type: "bar", name: RU.out[k], x, y: ys.map((y) => fn(g.get(y))),
+    marker: { color: colour("out", k), line: { color: css("--surface"), width: 1 } },
+    hovertemplate: "%{y:,} шт.<extra>" + RU.out[k] + "</extra>" }));
+  draw(f, traces, layout({ height: 330, barmode: "stack", hovermode: "x unified", bargap: 0.25,
+    xaxis: { type: "category", nticks: 10, title: { text: "Год старта исследования", font: { size: 12 } } },
+    yaxis: { title: { text: "Число исследований, шт.", font: { size: 12 } }, tickformat: ",", rangemode: "tozero" } }),
+    "Исход: завершено / остановлено (прекращено или отозвано) / активно / прочее (статус неизвестен и др.).");
+  setTable(f, ["Год старта", "Всего", ...series.map((s) => RU.out[s[0]])],
+    ys.map((y) => [yl(y), fmtI(g.get(y).n), ...series.map(([, fn]) => fmtI(fn(g.get(y))))]));
+  // по областям
+  f = frame("c-areas", "Исследования по областям", "Число исследований, шт. Область определена по терапевтической категории условий.");
+  const ga = group(c, rows, "a", ["n"]), ak = [...ga.keys()].sort((a, b) => ga.get(b).n - ga.get(a).n);
+  const y = ak.map((k) => c.dims.area[k]), xv = ak.map((k) => ga.get(k).n);
+  draw(f, [{ type: "bar", orientation: "h", x: xv, y, text: xv.map(fmtI), textposition: "outside", cliponaxis: false, textfont: { color: css("--text"), size: 12 },
+    marker: { color: NEUTRAL_BLUE(), line: { color: css("--surface"), width: 1 } }, hovertemplate: "<b>%{y}</b><br>%{x:,} шт.<extra></extra>", showlegend: false }],
+    layout({ height: 70 + ak.length * 26, margin: { l: 8, r: 50, t: 8, b: 8 }, xaxis: { title: { text: "Число исследований, шт.", font: { size: 12 } }, tickformat: ",", rangemode: "tozero" },
+      yaxis: { autorange: "reversed", ticks: "" } }), "«Другое» — условия, не отнесённые ни к одной из категорий.");
+  setTable(f, ["Область", "Исследований"], ak.map((k) => [c.dims.area[k], fmtI(ga.get(k).n)]));
+  // регистрации по месяцам: учитывают только область и годы
+  f = frame("c-regs", "Регистрации исследований по месяцам", "Число впервые поданных записей в месяц, шт. Фильтры фазы и спонсора здесь не применяются (в данных их нет).");
+  const r = D.registrations, ai = st.area === "" ? -1 : r.dims.area.indexOf(st.area), sum = new Map();
+  for (let i = 0; i < r.m.length; i++) {
+    const mo = r.dims.month[r.m[i]], yr = +mo.slice(0, 4);
+    if ((ai >= 0 && r.a[i] !== ai) || yr < Math.max(st.y0, 1999) || yr > st.y1) continue;
+    sum.set(mo, (sum.get(mo) || 0) + r.n[i]);
+  }
+  const ms = [...sum.keys()].sort();
+  if (!ms.length) empty(f, "Нет регистраций в выбранном диапазоне лет.");
+  else {
+    const col = NEUTRAL_BLUE();
+    draw(f, [{ type: "scatter", mode: "lines", x: ms.map((m) => m + "-01"), y: ms.map((m) => sum.get(m)), line: { color: col, width: 2 }, showlegend: false,
+      hovertemplate: "%{y:,} шт.<extra></extra>" }], layout({ height: 280, hovermode: "x", xaxis: { title: { text: "Месяц регистрации", font: { size: 12 } } },
+      yaxis: { title: { text: "Регистраций в месяц, шт.", font: { size: 12 } }, tickformat: ",", rangemode: "tozero" } }),
+      "Последний месяц среза неполный. Здесь год — календарный год регистрации, а не старта.");
+    setTable(f, ["Месяц", "Регистраций"], ms.map((m) => [m, fmtI(sum.get(m))]));
+  }
+}
+
+/* ---------- Почему останавливают ---------- */
+function renderStops() {
+  $("#stops-caveat").textContent = "Причины определены классификатором по правилам по свободному тексту поля why_stopped: " +
+    K.classifier_caveat.replace("классификатор по правилам: ", "") + ". Текст указан не у всех остановленных исследований.";
+  const c = D.stop_reasons, rows = pick(c), cats = c.dims.category;
+  const tot = {}; cats.forEach((k) => (tot[k] = rows.reduce((s, i) => s + c[k][i], 0)));
+  const n = cats.reduce((s, k) => s + tot[k], 0);
+  let f = frame("c-cat", "Причины остановки интервенционных исследований", "Доля остановленных исследований с указанной причиной, % (95% ДИ). Классификатор по правилам: " +
+    K.classifier_caveat.replace("классификатор по правилам: ", ""));
+  shareBars(f, cats.map((k) => ({ label: RU.cat[k], k: tot[k], n, color: colour("cat", k) })), "Доля остановленных с указанной причиной, %", "доля");
+  f.querySelector(".note").textContent = "Всего с указанной причиной в выбранном срезе: " + fmtI(n) + ". Категории взаимоисключающие, приоритет: безопасность > эффективность > COVID-19 > набор > финансирование > бизнес > организация > прочее.";
+  // состав причин по спонсору или фазе
+  f = frame("c-catsplit", "Состав причин остановки по группам", "Доли категорий внутри группы, % (сумма строки — 100%). Группы с менее чем " + MIN_N + " случаями скрыты.");
+  selectTools(f, "split", [["sponsor", "тип спонсора"], ["phase", "фаза"]]);
+  const by = st.split === "sponsor" ? "s" : "p", g = new Map();
+  for (const i of rows) {
+    let o = g.get(c[by][i]);
+    if (!o) { o = {}; cats.forEach((k) => (o[k] = 0)); g.set(c[by][i], o); }
+    cats.forEach((k) => (o[k] += c[k][i]));
+  }
+  const keys = [...g.keys()].filter((k) => cats.reduce((s, q) => s + g.get(k)[q], 0) >= MIN_N)
+    .sort((a, b) => cats.reduce((s, q) => s + g.get(b)[q] - g.get(a)[q], 0));
+  if (!keys.length) return empty(f, "В выбранном срезе слишком мало остановок с указанной причиной.");
+  const label = keys.map((k) => dimName[by](c, k) + " (n=" + fmtI(cats.reduce((s, q) => s + g.get(k)[q], 0)) + ")");
+  const traces = cats.map((q) => {
+    const col = colour("cat", q), tt = keys.map((k) => cats.reduce((s, z) => s + g.get(k)[z], 0));
+    const sh = keys.map((k, i) => (g.get(k)[q] / tt[i]) * 100);
+    return { type: "bar", orientation: "h", name: RU.cat[q], x: sh, y: label, marker: { color: col, line: { color: css("--surface"), width: 1 } },
+      text: sh.map((v) => (v >= 9 ? fmtP(v / 100, 0) : "")), textposition: "inside", insidetextanchor: "start", textfont: { color: inkOn(col), size: 11 },
+      hovertext: keys.map((k, i) => "<b>" + label[i] + "</b><br>" + RU.cat[q] + ": <b>" + fmtP(sh[i] / 100) + "</b> (" + fmtI(g.get(k)[q]) + " из " + fmtI(tt[i]) + ")"),
+      hoverinfo: "text" };
+  });
+  draw(f, traces, layout({ height: 120 + keys.length * 34, barmode: "stack", margin: { l: 8, r: 12, t: 8, b: 8 }, legend: { orientation: "h", y: -0.3, x: 0, font: { size: 12 } },
+    xaxis: { range: [0, 100], ticksuffix: "%", title: { text: "Доля среди остановленных с указанной причиной, %", font: { size: 12 } } }, yaxis: { autorange: "reversed", ticks: "" } }), "");
+  setTable(f, ["Группа", "Всего", ...cats.map((q) => RU.cat[q])], keys.map((k, i) => {
+    const t = cats.reduce((s, q) => s + g.get(k)[q], 0);
+    return [dimName[by](c, k), fmtI(t), ...cats.map((q) => fmtP(g.get(k)[q] / t))];
+  }));
+}
+
+/* ---------- Риск ---------- */
+function renderRisk() {
+  const m = K.model, h = K.headline, c = D.area_year, rows = pick(c);
+  if (!$("#model-card").dataset.ready) {
+    $("#model-card").dataset.ready = "1";
+    const t = (v, l) => '<div class="tile"><div class="v">' + v + '</div><div class="l">' + l + "</div></div>";
+    $("#model-card").innerHTML = "<h2>Карточка модели: оценка риска остановки при регистрации</h2>" +
+      '<p class="sub">Прозрачная скоринговая карта по признакам, известным при регистрации исследования; применима к интервенционным исследованиям, завершившимся, остановленным или отозванным. Индивидуальные оценки на дашборде не публикуются.</p>' +
+      '<div class="tiles">' + t(m.gini_scorecard, "Gini скоринговой карты на тесте 2015–2018 (95% ДИ " + m.gini_scorecard_ci + "): умеренная ранжирующая способность") +
+      t(m.gini_catboost, "Gini CatBoost: сложная модель почти ничего не добавляет") + t(m.gini_leaky, "Gini демонстрации утечки; в модели не используется") + "</div>" +
+      '<p class="callout"></p><p class="note"></p>';
+    const p = $("#model-card").querySelectorAll("p");
+    p[1].textContent = m.leak_note;
+    p[2].textContent = "Это оценка риска при регистрации (Gini ≈ " + m.gini_scorecard + "), а не прогноз судьбы конкретного исследования. Выборка: обучение " + fmtI(m.n_train) + ", тест " + fmtI(m.n_test) +
+      " исследований, доля остановленных в тесте " + m.base_rate_test + ". PSI между обучением и тестом " + m.psi + " (умеренный сдвиг). Связи, не причины.";
+  }
+  let f = frame("c-iv", "Информативность признаков (Information Value)", "Чем больше IV, тем сильнее признак различает остановленные и завершённые исследования. Только признаки, известные при регистрации.");
+  const keys = Object.keys(m.iv_values).sort((a, b) => m.iv_values[b] - m.iv_values[a]), lab = keys.map((k) => RU.feat[k] || k);
+  draw(f, [{ type: "bar", orientation: "h", x: keys.map((k) => m.iv_values[k]), y: lab, text: keys.map((k) => m.iv_values[k].toFixed(3).replace(".", ",")), textposition: "outside", cliponaxis: false,
+    textfont: { color: css("--text"), size: 12 }, marker: { color: NEUTRAL_BLUE(), line: { color: css("--surface"), width: 1 } }, showlegend: false,
+    hovertemplate: "<b>%{y}</b><br>IV: %{x:.3f}<extra></extra>" }], layout({ height: 70 + keys.length * 26, margin: { l: 8, r: 44, t: 8, b: 8 },
+    xaxis: { title: { text: "Information Value, ед.", font: { size: 12 } }, rangemode: "tozero" }, yaxis: { autorange: "reversed", ticks: "" } }),
+    "Не влияет на фильтры: рассчитано один раз по обучающей выборке.");
+  setTable(f, ["Признак", "IV"], keys.map((k, i) => [lab[i], m.iv_values[k].toFixed(3).replace(".", ",")]));
+  // доля остановленных по выбранному разрезу
+  f = frame("c-stopdim", "Доля остановленных среди итоговых интервенционных исследований", "Остановлено / (завершено + остановлено), интервенционные, % (95% ДИ). Описывает долю в данных, а не риск конкретного исследования.");
+  selectTools(f, "dim", [["area", "область"], ["phase", "фаза"], ["sponsor", "тип спонсора"]]);
+  const by = { area: "a", phase: "p", sponsor: "s" }[st.dim], g = group(c, rows, by, ["n_final_i", "n_stopped_i"]);
+  shareBars(f, [...g.keys()].map((k) => ({ label: dimName[by](c, k), k: g.get(k).n_stopped_i, n: g.get(k).n_final_i,
+    color: st.dim === "sponsor" ? colour("sponsor", dimCode[by](c, k)) : STOP_ORANGE() })), "Доля остановленных среди итоговых, %", "остановлено");
+  f.querySelector(".note").textContent = "Среди всех лет старта доля занижена или смещена для недавних лет: часть исследований ещё идёт и не имеет итогового статуса.";
+  // по годам старта
+  f = frame("c-stopyear", "Доля остановленных по году старта", "Остановлено / итоговых интервенционных, % (95% ДИ).");
+  const gy = group(c, rows, "y", ["n_final_i", "n_stopped_i"]), by2 = new Map();
+  gy.forEach((o, y) => by2.set(y, { k: o.n_stopped_i, n: o.n_final_i }));
+  shareLine(f, by2, STOP_ORANGE(), "Доля остановленных среди итоговых, %", "остановлено", 2022);
+  f.querySelector(".note").textContent = "Серая область (2022+): недавние исследования ещё не завершены, поэтому оценка смещена. Не читайте падение справа как реальное улучшение.";
+}
+
+/* ---------- Результаты ---------- */
+function renderResults() {
+  const h = K.headline, c = D.results, rows = pick(c), w = K.results_window;
+  const tile = (v, l) => '<div class="tile"><div class="v">' + v + '</div><div class="l">' + l + "</div></div>";
+  $("#tiles-results").innerHTML = tile(h.no_results_share, "завершённых в " + w[0] + "–" + w[1] + " исследований без результатов в реестре (95% ДИ " + h.no_results_share_ci + ")") +
+    tile(h.median_delay_days + " дн.", "медианная задержка публикации результатов после завершения (у тех, кто их выложил)") +
+    tile(h.adjusted_or, "скорректированное отношение шансов выложить результаты: индустрия против остальных");
+  $("#results-note").textContent = "Завершённые исследования без результатов в реестре — не доля нарушений: публикация результатов обязательна не для всех исследований. " +
+    "Окно: завершены в " + w[0] + "–" + w[1] + " годах. " + h.adjusted_or_text.charAt(0).toUpperCase() + h.adjusted_or_text.slice(1) + ". Связь, не причина.";
+  let f = frame("c-resp", "Завершённые исследования без результатов в реестре — по типу спонсора", "Доля завершённых интервенционных исследований (" + w[0] + "–" + w[1] + ") без результатов в реестре, % (95% ДИ).");
+  const g = group(c, rows, "s", ["n", "n_no_results"]);
+  shareBars(f, [...g.keys()].map((k) => ({ label: dimName.s(c, k), k: g.get(k).n_no_results, n: g.get(k).n, color: colour("sponsor", c.dims.sponsor[k]) })),
+    "Доля завершённых без результатов в реестре, %", "без результатов");
+  f = frame("c-resyear", "Завершённые исследования без результатов — по году старта", "Доля без результатов в реестре, % (95% ДИ); завершены в " + w[0] + "–" + w[1] + ".");
+  const gy = group(c, rows, "y", ["n", "n_no_results"]), by = new Map();
+  gy.forEach((o, y) => by.set(y, { k: o.n_no_results, n: o.n }));
+  shareLine(f, by, NEUTRAL_BLUE(), "Без результатов в реестре, %", "без результатов", 0);
+  f.querySelector(".note").textContent = "В выборку попадают только исследования, завершённые до 2025 года; для поздних лет старта это в основном короткие исследования.";
+}
+
+const RENDER = { overview: renderOverview, stops: renderStops, risk: renderRisk, results: renderResults };
+function render() {
+  if (!K.headline) return;
+  document.querySelectorAll(".chart").forEach((e) => e.classList.add("dim"));
+  RENDER[st.tab]();
+  requestAnimationFrame(() => document.querySelectorAll(".chart").forEach((e) => e.classList.remove("dim")));
+}
+function setTab(name) {
+  st.tab = name;
+  document.querySelectorAll(".tabs button").forEach((b) => {
+    const on = b.id === "t-" + name;
+    b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1;
+    $("#" + b.getAttribute("aria-controls")).hidden = !on;
+  });
+  render();
+}
+function initFilters(c) {
+  const add = (id, opts) => { const s = $(id); opts.forEach(([v, n]) => s.add(new Option(n, v))); };
+  add("#f-area", [["", "все области"], ...c.dims.area.map((a) => [a, a])]);
+  add("#f-phase", [["", "все фазы"], ...c.dims.phase.map((p) => [p, RU.phase[p]])]);
+  add("#f-sponsor", [["", "все типы"], ...c.dims.sponsor.map((s) => [s, RU.sponsor[s]])]);
+  const years = []; for (let y = 1997; y <= 2027; y++) years.push([y, yl(y)]);
+  add("#f-y0", years); add("#f-y1", years); $("#f-y1").value = 2027;
+  const bind = (id, key, num) => $(id).addEventListener("change", (e) => {
+    st[key] = num ? +e.target.value : e.target.value;
+    if (st.y0 > st.y1) { if (key === "y0") st.y1 = st.y0; else st.y0 = st.y1; $("#f-y0").value = st.y0; $("#f-y1").value = st.y1; }
+    render();
+  });
+  bind("#f-area", "area"); bind("#f-phase", "phase"); bind("#f-sponsor", "sponsor"); bind("#f-y0", "y0", 1); bind("#f-y1", "y1", 1);
+  $("#f-reset").addEventListener("click", () => {
+    Object.assign(st, { area: "", phase: "", sponsor: "", y0: 1997, y1: 2027 });
+    ["#f-area", "#f-phase", "#f-sponsor"].forEach((i) => ($(i).value = ""));
+    $("#f-y0").value = 1997; $("#f-y1").value = 2027; render();
+  });
+}
+document.querySelectorAll(".tabs button").forEach((b, i, all) => {
+  b.addEventListener("click", () => setTab(b.id.slice(2)));
+  b.addEventListener("keydown", (e) => {
+    const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (d) { const n = all[(i + d + all.length) % all.length]; n.focus(); setTab(n.id.slice(2)); }
+  });
+});
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", render);
+
+if (typeof Plotly === "undefined") $("#status").textContent = "Не удалось загрузить Plotly с CDN: графики недоступны, но таблицы данных можно получить из data/*.json.";
+Promise.all(FILES.map((n) => fetch("data/" + n + ".json").then((r) => { if (!r.ok) throw new Error(n + ": " + r.status); return r.json(); })))
+  .then((r) => {
+    FILES.forEach((n, i) => (D[n] = r[i])); K = D.kpi;
+    document.querySelectorAll(".snap").forEach((e) => (e.textContent = K.snapshot_date));
+    initFilters(D.area_year);
+    if (typeof Plotly !== "undefined") render();
+  })
+  .catch((e) => { $("#status").textContent = "Не удалось загрузить данные: " + e.message; });
+</script>
+</body>
+</html>

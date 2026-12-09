@@ -4,7 +4,6 @@ data/raw/
 data/parquet/
 data/pgdata/
 .venv/
-site/data/
 dbt/target/
 dbt/logs/
 __pycache__/
