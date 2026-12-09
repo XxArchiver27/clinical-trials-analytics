@@ -102,3 +102,13 @@ def test_its_recorded(findings):
         assert r[key]["low"] <= r[key]["value"] <= r[key]["high"], key
     assert 0 <= r["forecast_mape_holdout"] < 0.5
     assert r["forecast_mape_naive"] > 0
+
+
+def test_headline_numbers_in_memo(findings):
+    from clinical_trials.config import project_path
+
+    memo = project_path("docs/memo.md").read_text()
+    keys = findings["headline_memo"]["keys"]
+    assert keys
+    missing = {k: findings["headline"][k] for k in keys if findings["headline"][k] not in memo}
+    assert not missing, missing
