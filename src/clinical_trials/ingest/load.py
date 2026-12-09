@@ -15,10 +15,21 @@ def _q(name: str) -> str:
     return '"' + name.replace('"', '""') + '"'
 
 
-def load_raw(parquet_dir: Path, dsn: str, only: set[str] | None = None) -> dict[str, int]:
+def _table_exists(con, name: str) -> bool:
+    try:
+        con.execute(f"SELECT 1 FROM pg.raw.{_q(name)} LIMIT 0")
+    except duckdb.CatalogException:
+        return False
+    return True
+
+
+def load_raw(
+    parquet_dir: Path, dsn: str, only: set[str] | None = None, in_place: bool = False
+) -> dict[str, int]:
     """Replace `raw.<name>` in PostgreSQL with each `<name>.parquet`; returns row counts.
 
-    `only` restricts the load to the named parquet stems.
+    `only` restricts the load to the named parquet stems. `in_place` reloads an existing table
+    with TRUNCATE + INSERT instead of DROP ... CASCADE, so dependent dbt views survive.
     Idempotent: tables are dropped (with dependent views) and recreated, the schema is created if missing.
     """
     files = sorted(Path(parquet_dir).glob("*.parquet"))
@@ -33,6 +44,14 @@ def load_raw(parquet_dir: Path, dsn: str, only: set[str] | None = None) -> dict[
     con.execute("CREATE SCHEMA IF NOT EXISTS pg.raw")
     counts: dict[str, int] = {}
     for f in files:
+        if in_place and _table_exists(con, f.stem):
+            con.execute("CALL postgres_execute('pg', ?)", [f"TRUNCATE TABLE raw.{_q(f.stem)}"])
+            con.execute(
+                f"INSERT INTO pg.raw.{_q(f.stem)} BY NAME SELECT * FROM read_parquet(?)",
+                [str(f)],
+            )
+            counts[f.stem] = con.execute(f"SELECT count(*) FROM pg.raw.{_q(f.stem)}").fetchone()[0]
+            continue
         # dbt staging views read raw.*; CASCADE drops them (the next dbt build recreates them)
         con.execute(
             "CALL postgres_execute('pg', ?)", [f"DROP TABLE IF EXISTS raw.{_q(f.stem)} CASCADE"]

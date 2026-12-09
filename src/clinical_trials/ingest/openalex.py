@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import sys
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -12,6 +13,7 @@ from pathlib import Path
 import pandas as pd
 import requests
 
+from clinical_trials import config
 from clinical_trials.ingest.http import get_json_with_retry
 
 BASE_URL = "https://api.openalex.org/works"
@@ -31,28 +33,63 @@ class OpenAlexBudgetExhausted(Exception):
         super().__init__(f"OpenAlex budget exhausted; resets in {reset_seconds}s")
 
 
-def _retry_seconds(resp) -> float | None:
-    headers = getattr(resp, "headers", None) or {}
-    for name in ("Retry-After", "X-RateLimit-Reset"):
-        value = headers.get(name)
-        try:
-            if value is not None:
-                return float(value)
-        except (TypeError, ValueError):
-            continue
+class OpenAlexRequestError(requests.HTTPError):
+    """A request failed after retries; the message never contains the API key."""
+
+
+ENV_FILE = config.PROJECT_ROOT / ".env"
+_KEY_IN_URL = re.compile(r"(api_key=)[^&\s'\"]+")
+
+
+def _api_key() -> str | None:
+    """OPENALEX_API_KEY from the environment, else from the project's .env file."""
+    key = os.environ.get("OPENALEX_API_KEY")
+    if key:
+        return key
+    try:
+        lines = ENV_FILE.read_text().splitlines()
+    except OSError:
+        return None
+    for line in lines:
+        line = line.strip()
+        if line.startswith("export "):
+            line = line[7:].lstrip()
+        name, sep, value = line.partition("=")
+        if sep and name.strip() == "OPENALEX_API_KEY":
+            value = value.strip().strip("'\"")
+            return value or None
     return None
 
 
+def _scrub(text: str, key: str | None) -> str:
+    if key:
+        text = text.replace(key, "***")
+    return _KEY_IN_URL.sub(r"\1***", text)
+
+
+def _header_seconds(resp, name: str) -> float | None:
+    value = (getattr(resp, "headers", None) or {}).get(name)
+    try:
+        return float(value) if value is not None else None
+    except (TypeError, ValueError):
+        return None
+
+
 def _on_429(resp) -> float | None:
-    wait = _retry_seconds(resp)
+    """Raise OpenAlexBudgetExhausted for a spent budget, else return the Retry-After pause."""
+    retry_after = _header_seconds(resp, "Retry-After")
     try:
         body = resp.json()
     except Exception:  # noqa: BLE001 - body is optional
         body = {}
-    text = json.dumps(body) if isinstance(body, dict) else ""
-    if (wait is not None and wait > LONG_WAIT) or "Insufficient budget" in text:
-        raise OpenAlexBudgetExhausted(int(wait) if wait is not None else None)
-    return wait
+    insufficient = "Insufficient budget" in (json.dumps(body) if isinstance(body, dict) else "")
+    if insufficient or (retry_after is not None and retry_after > LONG_WAIT):
+        reset = retry_after
+        if reset is None:
+            alt = _header_seconds(resp, "X-RateLimit-Reset")
+            reset = alt if alt is not None and alt < 86400 else None
+        raise OpenAlexBudgetExhausted(int(reset) if reset is not None else None)
+    return retry_after
 
 
 def _pmid_digits(ids: dict) -> str | None:
@@ -77,12 +114,18 @@ def _request_batch(chunk: list[str], session) -> list[dict]:
         "per-page": 200,
         "mailto": MAILTO,
     }
-    api_key = os.environ.get("OPENALEX_API_KEY")
+    api_key = _api_key()
     if api_key:
         params["api_key"] = api_key
-    body = get_json_with_retry(
-        session, BASE_URL, params, {"User-Agent": USER_AGENT}, on_429=_on_429
-    )
+    failure = None
+    try:
+        body = get_json_with_retry(
+            session, BASE_URL, params, {"User-Agent": USER_AGENT}, on_429=_on_429
+        )
+    except requests.RequestException as exc:
+        failure = _scrub(f"{type(exc).__name__}: {exc}", api_key)
+    if failure is not None:  # raised outside the except block: no chained original
+        raise OpenAlexRequestError(failure)
     rows = []
     for item in body.get("results", []):
         pmid = _pmid_digits(item.get("ids"))
@@ -114,9 +157,14 @@ def _load_cache(cache_dir: Path) -> tuple[set[str], list[dict]]:
     requested: set[str] = set()
     rows: list[dict] = []
     for f in sorted(cache_dir.glob("batch_*.json")):
-        data = json.loads(f.read_text())
-        requested.update(data["requested"])
-        rows.extend(data["works"])
+        try:
+            data = json.loads(f.read_text())
+            batch_requested, batch_works = list(data["requested"]), list(data["works"])
+        except (OSError, ValueError, KeyError, TypeError):
+            print(f"openalex cache: skipping unreadable {f.name}", file=sys.stderr)
+            continue
+        requested.update(batch_requested)
+        rows.extend(batch_works)
     return requested, rows
 
 
@@ -128,9 +176,13 @@ def _write_batch(cache_dir: Path, chunk: list[str], rows: list[dict]) -> None:
     os.replace(tmp, final)
 
 
-def _report(requested: int, resolved: int, remaining: int, reset: int | None) -> None:
+def _report(
+    requested: int, resolved: int, remaining: int, reset: int | None, error: str | None = None
+) -> None:
     msg = f"openalex coverage: requested={requested} resolved={resolved} remaining={remaining}"
-    if remaining and reset is not None:
+    if error:
+        msg += f" (stopped on request error: {error})"
+    elif remaining and reset is not None:
         at = datetime.now(UTC) + timedelta(seconds=reset)
         msg += f" (budget exhausted; resets in {reset}s, ~{at:%Y-%m-%d %H:%M} UTC)"
     elif remaining:
@@ -155,12 +207,16 @@ def fetch_works_cached(
     session = session or requests.Session()
     reset: int | None = None
     exhausted = False
+    error: str | None = None
     for start in range(0, len(todo), batch):
         chunk = todo[start : start + batch]
         try:
             rows = _request_batch(chunk, session)
         except OpenAlexBudgetExhausted as exc:
             exhausted, reset = True, exc.reset_seconds
+            break
+        except OpenAlexRequestError as exc:
+            error = str(exc)
             break
         _write_batch(cache_dir, chunk, rows)
         done.update(chunk)
@@ -172,8 +228,5 @@ def fetch_works_cached(
             seen.add(r["pmid"])
             out.append(r)
     remaining = len(wanted - done)
-    if exhausted or remaining:
-        _report(len(wanted), len(wanted & done), remaining, reset)
-    else:
-        _report(len(wanted), len(wanted & done), 0, None)
+    _report(len(wanted), len(wanted & done), remaining, reset if exhausted else None, error)
     return _frame(out)

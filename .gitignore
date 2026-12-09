@@ -14,3 +14,5 @@ __pycache__/
 dbt/dbt_packages/
 dbt/.user.yml
 .env
+.env.*
+!.env.example

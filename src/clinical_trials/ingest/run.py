@@ -77,11 +77,13 @@ def main(argv: list[str] | None = None) -> dict[str, int]:
     works.to_parquet(parquet_dir / WORKS_FILE, index=False)
 
     only = {Path(WORKS_FILE).stem} if args.openalex_only else None
-    counts = load.load_raw(parquet_dir, config.pg_dsn(), only=only)
+    counts = load.load_raw(parquet_dir, config.pg_dsn(), only=only, in_place=args.openalex_only)
     if flat is not None:
         print(f"flattened: {flat}")
     for name, n in counts.items():
         print(f"raw.{name}: {n}")
+    if args.openalex_only:
+        print("run `make dbt` to refresh marts")
     return counts
 
 
