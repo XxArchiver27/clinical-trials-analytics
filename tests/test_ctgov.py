@@ -63,7 +63,7 @@ def test_retries_on_429_then_succeeds(monkeypatch):
     session = FakeSession([FakeResponse(429), FakeResponse(503), page(["a"])])
     pages = list(ctgov.iter_pages(session))
     assert len(pages) == 1 and len(pages[0][0]) == 1
-    assert len(sleeps) == 2 and sleeps[0] < sleeps[1]
+    assert sleeps == [1, 2]
 
 
 def test_retries_on_connection_error_then_gives_up(monkeypatch):
@@ -109,3 +109,43 @@ def test_since_adds_last_update_filter():
         "AREA[LastUpdatePostDate]RANGE[2026-12-01,MAX]"
         in session.calls[0]["params"]["filter.advanced"]
     )
+
+
+def test_non_retryable_404_raises_without_retry(monkeypatch):
+    sleeps = []
+    monkeypatch.setattr(ctgov.time, "sleep", sleeps.append)
+    session = FakeSession([FakeResponse(404)])
+    with pytest.raises(requests.HTTPError):
+        list(ctgov.iter_pages(session))
+    assert len(session.calls) == 1 and sleeps == []
+
+
+def test_persistent_503_raises_after_seven_calls(monkeypatch):
+    monkeypatch.setattr(ctgov.time, "sleep", lambda s: None)
+    session = FakeSession([FakeResponse(503)] * 7)
+    with pytest.raises(requests.HTTPError):
+        list(ctgov.iter_pages(session))
+    assert len(session.calls) == 7
+
+
+def test_retries_on_timeout(monkeypatch):
+    monkeypatch.setattr(ctgov.time, "sleep", lambda s: None)
+    session = FakeSession([requests.ReadTimeout("slow"), page(["a"])])
+    pages = list(ctgov.iter_pages(session))
+    assert len(pages) == 1 and len(session.calls) == 2
+
+
+def test_resume_with_different_since_raises(tmp_path):
+    session = FakeSession([page(["a"], "t1")])
+    with pytest.raises(requests.HTTPError):
+        ctgov.download_snapshot(
+            tmp_path, since="2026-12-01", session=FakeSession([FakeResponse(404)])
+        )
+    # first page succeeds, then the run is interrupted by a failure
+    session = FakeSession([page(["a"], "t1"), FakeResponse(404)])
+    with pytest.raises(requests.HTTPError):
+        ctgov.download_snapshot(tmp_path, since="2026-12-01", session=session)
+    with pytest.raises(ValueError, match="since"):
+        ctgov.download_snapshot(tmp_path, since="2026-11-01", session=FakeSession([]))
+    state = json.loads((tmp_path / "_state.json").read_text())
+    assert state["since"] == "2026-12-01" and not list(tmp_path.glob("*.tmp"))

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import gzip
 import json
+import sys
 
 import requests
 
@@ -73,6 +74,25 @@ def main() -> None:
             has_result_pmid,
         )
 
+    def status_of(s: dict) -> str:
+        return s["protocolSection"]["statusModule"]["overallStatus"]
+
+    by_status = {st: count(seen, lambda s, st=st: status_of(s) == st) for st in STATUSES}
+    n_results = count(seen, has_results)
+    n_pmids = count(seen, has_result_pmid)
+    problems = []
+    if n_results < MIN_WITH_RESULTS:
+        problems.append(f"with results {n_results} < {MIN_WITH_RESULTS}")
+    if n_pmids < MIN_WITH_RESULT_PMIDS:
+        problems.append(f"with RESULT PMIDs {n_pmids} < {MIN_WITH_RESULT_PMIDS}")
+    problems += [f"{st} {n} < {PER_STATUS}" for st, n in by_status.items() if n < PER_STATUS]
+    if problems:
+        sys.exit(
+            "Fixture sample is too thin, nothing written: "
+            + "; ".join(problems)
+            + f" (total {len(seen)})"
+        )
+
     FIXTURES_DIR.mkdir(parents=True, exist_ok=True)
     with gzip.open(OUT, "wt") as fh:
         for study in seen.values():
@@ -80,10 +100,7 @@ def main() -> None:
     print(f"studies: {len(seen)}")
     print(f"with results: {count(seen, has_results)}")
     print(f"with RESULT PMIDs: {count(seen, has_result_pmid)}")
-    for status in STATUSES:
-        n = count(
-            seen, lambda s, st=status: s["protocolSection"]["statusModule"]["overallStatus"] == st
-        )
+    for status, n in by_status.items():
         print(f"{status}: {n}")
 
 

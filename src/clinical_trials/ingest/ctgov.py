@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import gzip
 import json
+import os
 import time
 from collections.abc import Iterator
 from pathlib import Path
@@ -32,12 +33,12 @@ FIELDS: list[str] = [
 
 
 def _get_with_retry(session, params: dict) -> dict:
-    """GET one page, retrying 429/5xx/connection errors with a 2**attempt second pause."""
+    """GET one page, retrying 429/5xx/connection errors/timeouts with a 2**attempt second pause."""
     headers = {"User-Agent": USER_AGENT}
     for attempt in range(MAX_RETRIES + 1):
         try:
             resp = session.get(BASE_URL, params=params, headers=headers, timeout=60)
-        except requests.ConnectionError:
+        except (requests.ConnectionError, requests.Timeout):
             if attempt == MAX_RETRIES:
                 raise
         else:
@@ -103,6 +104,12 @@ def download_snapshot(out_dir: Path, *, since: str | None = None, session=None) 
     """
     out_dir.mkdir(parents=True, exist_ok=True)
     state = _read_state(out_dir)
+    if state["pages"] and state.get("since") != since:
+        raise ValueError(
+            f"{out_dir} holds a download started with since={state.get('since')!r}; "
+            f"refusing to resume it with since={since!r}. Use another directory or delete it."
+        )
+    state["since"] = since
     if state["pages"] and state["next_token"] is None:  # finished earlier
         return state["studies"]
     session = session or requests.Session()
@@ -115,5 +122,7 @@ def download_snapshot(out_dir: Path, *, since: str | None = None, session=None) 
             for study in studies:
                 fh.write(json.dumps(study, ensure_ascii=False) + "\n")
         state["next_token"] = token
-        (out_dir / STATE_FILE).write_text(json.dumps(state))
+        tmp = out_dir / (STATE_FILE + ".tmp")
+        tmp.write_text(json.dumps(state))
+        os.replace(tmp, out_dir / STATE_FILE)  # atomic: a crash never leaves a torn state
     return state["studies"]
