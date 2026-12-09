@@ -113,6 +113,10 @@ def flatten(src_dir: Path, out_dir: Path) -> dict[str, int]:
             WHEN 10 THEN 'day' WHEN 7 THEN 'month' WHEN 4 THEN 'year' END;
         """
     )
+    # Single thread + insertion order: `rid` then reflects file/line order, making ties
+    # between versions with equal update dates deterministic.
+    con.execute("SET threads = 1")
+    con.execute("SET preserve_insertion_order = true")
     con.execute(
         """
         CREATE TEMP TABLE raw AS
@@ -121,6 +125,7 @@ def flatten(src_dir: Path, out_dir: Path) -> dict[str, int]:
         """,
         [files],
     )
+    con.execute("RESET threads")
     con.execute(
         f"""
         CREATE TEMP TABLE kept AS
@@ -159,7 +164,7 @@ def flatten(src_dir: Path, out_dir: Path) -> dict[str, int]:
     }
     counts: dict[str, int] = {}
     for name, sql in tables.items():
-        target = out_dir / f"{name}.parquet"
+        target = str(out_dir / f"{name}.parquet").replace("'", "''")
         con.execute(f"COPY ({sql}) TO '{target}' (FORMAT PARQUET)")
         counts[name] = con.execute(f"SELECT count(*) FROM read_parquet('{target}')").fetchone()[0]
     con.close()

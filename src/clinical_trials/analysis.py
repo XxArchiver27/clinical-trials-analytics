@@ -18,22 +18,34 @@ FIGURES = REPORTS / "figures"
 FINDINGS = REPORTS / "findings.json"
 
 # Fixed categorical order (validated palette, light surface). Colour follows the entity.
-PALETTE = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2",
-           "#ec4647"]
+PALETTE = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
 SEQ_BLUES = ["#cce3fd", "#9dc8f7", "#6aabf1", "#338ced", "#2370cd", "#1757ac", "#0e3d7e"]
 TEXT, TEXT_2, GRID = "#191919", "#666666", "#e6e6e6"
 
 
 def setup_style() -> None:
-    mpl.rcParams.update({
-        "figure.figsize": (10, 4.5), "figure.dpi": 110, "axes.prop_cycle":
-        mpl.cycler(color=PALETTE), "axes.edgecolor": GRID, "axes.labelcolor": TEXT_2,
-        "axes.titlecolor": TEXT, "axes.titlesize": 13, "axes.titleweight": "bold",
-        "axes.titlelocation": "left", "axes.grid": True, "grid.color": GRID,
-        "axes.spines.top": False, "axes.spines.right": False, "xtick.color": TEXT_2,
-        "ytick.color": TEXT_2, "lines.linewidth": 2, "legend.frameon": False,
-        "font.size": 10,
-    })
+    mpl.rcParams.update(
+        {
+            "figure.figsize": (10, 4.5),
+            "figure.dpi": 110,
+            "axes.prop_cycle": mpl.cycler(color=PALETTE),
+            "axes.edgecolor": GRID,
+            "axes.labelcolor": TEXT_2,
+            "axes.titlecolor": TEXT,
+            "axes.titlesize": 13,
+            "axes.titleweight": "bold",
+            "axes.titlelocation": "left",
+            "axes.grid": True,
+            "grid.color": GRID,
+            "axes.spines.top": False,
+            "axes.spines.right": False,
+            "xtick.color": TEXT_2,
+            "ytick.color": TEXT_2,
+            "lines.linewidth": 2,
+            "legend.frameon": False,
+            "font.size": 10,
+        }
+    )
     pd.set_option("display.float_format", lambda v: f"{v:,.4f}")
 
 
