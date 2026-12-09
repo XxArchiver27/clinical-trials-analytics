@@ -4,8 +4,11 @@
     "adjusted_or_text": "у индустриальных спонсоров шансы выложить результаты в 3,1 раза выше (95% ДИ 3,0–3,2), с поправкой на фазу, область и год",
     "area_other_share": "24%",
     "classifier_accuracy": "97% на 100 отложенных текстах (на рабочей выборке 90%)",
+    "covid_level_text": "скачок числа регистраций в марте 2020: 152 в месяц (95% ДИ -82…387), изменение наклона 3,5 в месяц за месяц",
     "efficacy_share": "5,0%",
     "enrollment_share": "32,8%",
+    "forecast_mape": "4,4%",
+    "forecast_mape_naive_text": "10,8%",
     "gini_catboost": "0,30",
     "gini_leaky": "0,72",
     "gini_scorecard": "0,28",
@@ -19,6 +22,8 @@
     "safety_share": "3,7%",
     "stopped_share": "14,4%",
     "stopped_share_ci": "14,3%–14,5%",
+    "survival_cif_text": "к 5 годам остановлено 13,4% исследований индустрии (95% ДИ 13,1%–13,6%) и 9,8% прочих спонсоров (95% ДИ 9,6%–9,9%)",
+    "survival_median_phase3_days": "1 058",
     "top_stop_reason": "набор участников",
     "top_stop_reason_share": "32,8%"
   },
@@ -30,7 +35,9 @@
       "gini_scorecard",
       "no_results_share",
       "adjusted_or",
-      "adjusted_or_text"
+      "adjusted_or_text",
+      "survival_cif_text",
+      "covid_level_text"
     ]
   },
   "landscape": {
@@ -152,6 +159,56 @@
       "value": 0.143827
     },
     "snapshot_date": "2026-12-09"
+  },
+  "registrations": {
+    "anomalous_months": [
+      "2025-10",
+      "2025-11"
+    ],
+    "covid_level_change": {
+      "high": 386.80064,
+      "low": -82.015277,
+      "p": 0.20259,
+      "value": 152.392682
+    },
+    "covid_level_change_clean": {
+      "high": 371.643469,
+      "low": -127.231807,
+      "p": 0.336936,
+      "value": 122.205831
+    },
+    "covid_slope_change": {
+      "high": 8.824358,
+      "low": -1.80597,
+      "p": 0.195661,
+      "value": 3.509194
+    },
+    "covid_slope_change_clean": {
+      "high": 10.637565,
+      "low": -0.339216,
+      "p": 0.065941,
+      "value": 5.149175
+    },
+    "dropped_partial_month": "2026-12-01",
+    "first_month": "2008-01-01",
+    "forecast_best_model": "ETS (демпф. тренд, мульт. сезон)",
+    "forecast_mape_ets": 0.043602,
+    "forecast_mape_ets_raw_train": 0.13177,
+    "forecast_mape_holdout": 0.043602,
+    "forecast_mape_naive": 0.108004,
+    "forecast_mape_naive_raw": 0.174755,
+    "forecast_mape_sarimax": 0.044986,
+    "forecast_mape_sarimax_raw_train": 0.248404,
+    "forecast_next12_mean": 4406.813785,
+    "its_r2": 0.90907,
+    "last_month": "2026-11-01",
+    "n_months": 227,
+    "pre_trend_per_month": {
+      "high": 12.069733,
+      "low": 9.560878,
+      "p": 0.0,
+      "value": 10.815305
+    }
   },
   "results_reporting": {
     "adjusted_or_industry_vs_other": {
@@ -292,6 +349,247 @@
       "phase_group",
       "allocation"
     ]
+  },
+  "survival": {
+    "analysed_n": 260044,
+    "cif_sensitivity": {
+      "INDUSTRY_unknown_at_last_update": 0.142829,
+      "INDUSTRY_without_fallback": 0.132942,
+      "INDUSTRY_without_withdrawn": 0.10773,
+      "OTHER_unknown_at_last_update": 0.118079,
+      "OTHER_without_fallback": 0.096657,
+      "OTHER_without_withdrawn": 0.066342
+    },
+    "cif_stop_5y_by_sponsor_class": {
+      "FED": {
+        "high": 0.121155,
+        "low": 0.096488,
+        "n": 2477,
+        "value": 0.107792
+      },
+      "INDUSTRY": {
+        "high": 0.136043,
+        "low": 0.130969,
+        "n": 65786,
+        "value": 0.133635
+      },
+      "NETWORK": {
+        "high": 0.124422,
+        "low": 0.097088,
+        "n": 1648,
+        "value": 0.109232
+      },
+      "NIH": {
+        "high": 0.168171,
+        "low": 0.142741,
+        "n": 2676,
+        "value": 0.155085
+      },
+      "OTHER": {
+        "high": 0.099058,
+        "low": 0.096395,
+        "n": 180740,
+        "value": 0.097862
+      },
+      "OTHER_GOV": {
+        "high": 0.052281,
+        "low": 0.042037,
+        "n": 6351,
+        "value": 0.047552
+      }
+    },
+    "cohort_n": 260231,
+    "cox_hr": {
+      "area": {
+        "инфекции": {
+          "ci_high": 1.265,
+          "ci_low": 1.15272,
+          "hr": 1.207556,
+          "p": 0.0
+        },
+        "нервная система": {
+          "ci_high": 1.236908,
+          "ci_low": 1.125971,
+          "hr": 1.180137,
+          "p": 0.0
+        },
+        "онкология": {
+          "ci_high": 1.031056,
+          "ci_low": 0.970582,
+          "hr": 1.000362,
+          "p": 0.981272
+        },
+        "психические расстройства": {
+          "ci_high": 1.05085,
+          "ci_low": 0.954318,
+          "hr": 1.001421,
+          "p": 0.953922
+        },
+        "сердечно-сосудистые": {
+          "ci_high": 1.101132,
+          "ci_low": 1.013864,
+          "hr": 1.056597,
+          "p": 0.008958
+        },
+        "симптомы и патологические состояния": {
+          "ci_high": 1.217674,
+          "ci_low": 1.075483,
+          "hr": 1.144373,
+          "p": 2.1e-05
+        },
+        "эндокринные и обменные": {
+          "ci_high": 0.95424,
+          "ci_low": 0.855418,
+          "hr": 0.903479,
+          "p": 0.000273
+        }
+      },
+      "phase": {
+        "early_phase1": {
+          "ci_high": 1.747986,
+          "ci_low": 1.469048,
+          "hr": 1.602459,
+          "p": 0.0
+        },
+        "phase1": {
+          "ci_high": 1.705244,
+          "ci_low": 1.572402,
+          "hr": 1.637477,
+          "p": 0.0
+        },
+        "phase1_2": {
+          "ci_high": 1.633828,
+          "ci_low": 1.477362,
+          "hr": 1.553626,
+          "p": 0.0
+        },
+        "phase2": {
+          "ci_high": 1.75053,
+          "ci_low": 1.63929,
+          "hr": 1.693997,
+          "p": 0.0
+        },
+        "phase2_3": {
+          "ci_high": 1.393706,
+          "ci_low": 1.189305,
+          "hr": 1.287455,
+          "p": 0.0
+        },
+        "phase3": {
+          "ci_high": 1.197834,
+          "ci_low": 1.101364,
+          "hr": 1.148587,
+          "p": 0.0
+        },
+        "phase4": {
+          "ci_high": 1.440569,
+          "ci_low": 1.326636,
+          "hr": 1.38243,
+          "p": 0.0
+        }
+      },
+      "reference": {
+        "area": "другое",
+        "phase": "na",
+        "sponsor_class": "OTHER"
+      },
+      "sponsor_class": {
+        "FED": {
+          "ci_high": 1.208997,
+          "ci_low": 0.961178,
+          "hr": 1.07799,
+          "p": 0.199379
+        },
+        "INDUSTRY": {
+          "ci_high": 1.790372,
+          "ci_low": 1.6967,
+          "hr": 1.742906,
+          "p": 0.0
+        },
+        "NETWORK": {
+          "ci_high": 0.951268,
+          "ci_low": 0.726371,
+          "hr": 0.831248,
+          "p": 0.007231
+        },
+        "NIH": {
+          "ci_high": 1.147028,
+          "ci_low": 0.957456,
+          "hr": 1.047964,
+          "p": 0.309353
+        },
+        "OTHER_GOV": {
+          "ci_high": 0.484427,
+          "ci_low": 0.391014,
+          "hr": 0.435221,
+          "p": 0.0
+        }
+      }
+    },
+    "cox_n": 259678,
+    "cox_sampled": false,
+    "median_duration_days_by_phase": {
+      "early_phase1": {
+        "high": 1217.0,
+        "low": 1095.0,
+        "n": 3568,
+        "value": 1155.0
+      },
+      "na": {
+        "high": 971.0,
+        "low": 944.0,
+        "n": 131587,
+        "value": 954.0
+      },
+      "phase1": {
+        "high": 518.0,
+        "low": 488.0,
+        "n": 29125,
+        "value": 515.0
+      },
+      "phase1_2": {
+        "high": 1533.0,
+        "low": 1460.0,
+        "n": 9685,
+        "value": 1492.0
+      },
+      "phase2": {
+        "high": 1221.0,
+        "low": 1188.0,
+        "n": 36035,
+        "value": 1216.0
+      },
+      "phase2_3": {
+        "high": 1308.0,
+        "low": 1187.0,
+        "n": 4577,
+        "value": 1248.0
+      },
+      "phase3": {
+        "high": 1067.0,
+        "low": 1034.0,
+        "n": 23163,
+        "value": 1058.0
+      },
+      "phase4": {
+        "high": 976.0,
+        "low": 945.0,
+        "n": 22304,
+        "value": 973.0
+      }
+    },
+    "n_censored": 56582,
+    "n_completed": 172451,
+    "n_dropped_future_end": 74,
+    "n_dropped_future_start": 0,
+    "n_dropped_negative": 0,
+    "n_dropped_no_end": 113,
+    "n_end_from_primary_completion": 2244,
+    "n_stopped": 31011,
+    "ph_assumption_violations": [
+      "area=инфекции"
+    ],
+    "ph_test_n": 100000
   },
   "why_stopped": {
     "classifier_dev_accuracy": 0.904167,

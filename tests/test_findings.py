@@ -69,3 +69,36 @@ def test_headline_numbers_in_readme(findings):
     readme = project_path("README.md").read_text()
     missing = {k: v for k, v in findings["headline"].items() if v not in readme}
     assert not missing, missing
+
+
+def _hr_nodes(node):
+    if isinstance(node, dict):
+        if {"hr", "ci_low", "ci_high"} <= node.keys():
+            yield node
+        else:
+            for v in node.values():
+                yield from _hr_nodes(v)
+
+
+def test_survival_sane(findings):
+    s = findings["survival"]
+    for ph, m in s["median_duration_days_by_phase"].items():
+        assert m["value"] > 0, ph
+        assert m["low"] <= m["value"] <= m["high"], ph
+    assert s["cif_stop_5y_by_sponsor_class"]
+    for cls, c in s["cif_stop_5y_by_sponsor_class"].items():
+        assert 0 <= c["low"] <= c["value"] <= c["high"] <= 1, cls
+    hrs = list(_hr_nodes(s["cox_hr"]))
+    assert len(hrs) > 10
+    for h in hrs:
+        assert h["ci_low"] <= h["hr"] <= h["ci_high"]
+    assert isinstance(s["ph_assumption_violations"], list)
+
+
+def test_its_recorded(findings):
+    r = findings["registrations"]
+    for key in ("covid_level_change", "covid_slope_change"):
+        assert {"value", "low", "high", "p"} <= r[key].keys(), key
+        assert r[key]["low"] <= r[key]["value"] <= r[key]["high"], key
+    assert 0 <= r["forecast_mape_holdout"] < 0.5
+    assert r["forecast_mape_naive"] > 0
