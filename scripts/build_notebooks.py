@@ -1,4 +1,5 @@
 """Convert '# %%' percent-format scripts into .ipynb notebooks."""
+
 import sys
 from pathlib import Path
 
@@ -7,7 +8,11 @@ import nbformat as nbf
 
 def convert(src: Path, dst: Path) -> None:
     nb = nbf.v4.new_notebook()
-    nb.metadata["kernelspec"] = {"name": "python3", "display_name": "Python 3", "language": "python"}
+    nb.metadata["kernelspec"] = {
+        "name": "python3",
+        "display_name": "Python 3",
+        "language": "python",
+    }
     chunks = src.read_text().split("\n# %%")
     for i, ch in enumerate(chunks):
         if i == 0 and not ch.startswith("# %%"):
@@ -24,5 +29,7 @@ def convert(src: Path, dst: Path) -> None:
             nb.cells.append(nbf.v4.new_code_cell(body))
     nbf.write(nb, dst)
 
+
 for s in sys.argv[2:]:
-    p = Path(s); convert(p, Path(sys.argv[1]) / (p.stem + ".ipynb"))
+    p = Path(s)
+    convert(p, Path(sys.argv[1]) / (p.stem + ".ipynb"))
