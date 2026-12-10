@@ -7,7 +7,7 @@
 - без результатов в реестре остаются **72,3%** завершённых в 2008–2024 годах;
 - модель риска по данным регистрации: Gini **0,28**.
 
-**[Интерактивный дашборд](https://xxarchiver27.github.io/clinical-trials-analytics/)** (GitHub Pages, на нём же дата среза). Репозиторий: <https://github.com/XxArchiver27/clinical-trials-analytics>.
+**[Интерактивный дашборд](https://xxarchiver27.github.io/clinical-trials-analytics/)** (GitHub Pages, на нём же дата среза). **[Дашборд в Yandex DataLens](https://datalens.ru/zhvk645x9vxwi-klinicheskie-issledovaniya)** (BI-версия на тех же агрегатах). Репозиторий: <https://github.com/XxArchiver27/clinical-trials-analytics>.
 
 ![Причины досрочной остановки](reports/figures/02_reasons_overall.png)
 
@@ -154,4 +154,4 @@ A/B-тестов в проекте нет: сравнения индустрии
 
 ## Дальше
 
-Excel-сводка готова ([`reports/summary.xlsx`](reports/summary.xlsx)); оркестрация (Airflow, Docker Compose) готова; BI-дашборд в Yandex DataLens: выгрузки готовы, описание в [docs/datalens.md](docs/datalens.md).
+Excel-сводка готова ([`reports/summary.xlsx`](reports/summary.xlsx)); оркестрация (Airflow, Docker Compose) готова; BI-дашборд в Yandex DataLens опубликован ([ссылка](https://datalens.ru/zhvk645x9vxwi-klinicheskie-issledovaniya), описание в [docs/datalens.md](docs/datalens.md)).
