@@ -204,3 +204,13 @@ def write_categories(dsn: str) -> int:
                 for nct_id, why in rows:
                     copy.write_row((nct_id, classify(why)))
     return len(rows)
+
+
+def main() -> None:
+    from clinical_trials.config import pg_dsn
+
+    print(f"marts.stop_reason_category: {write_categories(pg_dsn())} rows")
+
+
+if __name__ == "__main__":
+    main()

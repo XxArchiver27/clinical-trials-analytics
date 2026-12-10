@@ -11,7 +11,7 @@ test:             ## юнит-тесты (без PostgreSQL)
 	$(RUN) pytest -q -m "not postgres"
 
 lint:             ## ruff + sqlfluff
-	$(RUN) ruff check src tests scripts
+	$(RUN) ruff check src tests scripts airflow
 	$(RUN) sqlfluff lint dbt/models dbt/tests
 
 ingest:           ## выгрузка ClinicalTrials.gov → Parquet (MODE=full|fixtures)
@@ -40,8 +40,8 @@ all: ingest load dbt notebooks dashboard excel   ## весь конвейер (M
 demo:             ## быстрый прогон на фикстурах без ноутбуков
 	$(MAKE) ingest load dbt MODE=fixtures
 
-up:               ## PostgreSQL + Airflow в Docker
-	docker compose up -d
+up:               ## PostgreSQL + Airflow в Docker (UI: http://localhost:8080; CTGOV_MODE=fixtures для демо)
+	docker compose up -d --build --wait
 
 down:
-	docker compose down
+	docker compose down -v

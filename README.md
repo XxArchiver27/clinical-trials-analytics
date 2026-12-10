@@ -88,6 +88,24 @@ make excel      # сводка для руководства: reports/summary.xl
 
 Полный срез ([docs/snapshot.md](docs/snapshot.md)) строится из официального bulk-архива ClinicalTrials.gov, скачанного в браузере: пошаговые команды, размеры таблиц и дата среза описаны там. Для публикаций нужен ключ OpenAlex: `OPENALEX_API_KEY` в `.env` (шаблон — `.env.example`, файл не коммитится). Данные `data/raw`, `data/parquet` и `data/pgdata` в репозиторий не входят; если в пути к репозиторию есть пробелы, каталог PostgreSQL лежит в `~/.local/share/clinical-trials-analytics/pgdata`.
 
+## Оркестрация
+
+```bash
+make up                       # PostgreSQL 16 + Airflow 3.1 (standalone), UI: http://localhost:8080
+CTGOV_MODE=fixtures make up   # то же, но на фикстурах вместо живого реестра
+make down
+```
+
+DAG `ctgov_weekly` (`airflow/dags/ctgov_weekly.py`) запускается `@weekly`, `catchup=False`. Задачи идут строго по цепочке, каждая вызывает уже существующую точку входа проекта:
+
+1. `download_increment` — `ingest.run --mode full --download-only --since <конец предыдущего успешного интервала>`; без предыдущего успешного запуска выгружает всё; при `CTGOV_MODE=fixtures` пропускается;
+2. `flatten_and_load` — разворачивание JSON в Parquet и загрузка в схему `raw` (`ingest.run`);
+3. `dbt_build` — `dbt build`: staging, витрины и тесты;
+4. `classify_stop_reasons` — `text.why_stopped`: категории причин остановки в `marts.stop_reason_category`;
+5. `build_dashboard_data` — `dashboard.build`: пересборка статического дашборда.
+
+Проект ставится в отдельное виртуальное окружение образа (`/opt/venv`, версии из `uv.lock`), поэтому его зависимости не конфликтуют с ограничениями Airflow. Задача CI `compose` поднимает стек на фикстурах, запускает тест структуры DAG внутри контейнера, прогоняет `airflow dags test ctgov_weekly 2026-12-01` и проверяет, что `marts.fct_studies` не пуста.
+
 ## Требование вакансий → где в проекте
 
 | Требование | Где в проекте |
@@ -130,4 +148,4 @@ A/B-тестов в проекте нет: сравнения индустрии
 
 ## Дальше
 
-Excel-сводка готова ([`reports/summary.xlsx`](reports/summary.xlsx)); оркестрация (Airflow) и BI-дашборд (DataLens) ещё не сделаны.
+Excel-сводка готова ([`reports/summary.xlsx`](reports/summary.xlsx)); оркестрация (Airflow, Docker Compose) готова; BI-дашборд (DataLens) ещё не сделан.

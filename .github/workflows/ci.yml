@@ -13,7 +13,7 @@ jobs:
         with:
           python-version: "3.11"
       - run: uv sync --all-groups
-      - run: uv run ruff check src tests scripts
+      - run: uv run ruff check src tests scripts airflow
       - run: uv run sqlfluff lint dbt/models dbt/tests
       - run: uv run pytest -q -m "not postgres"
 
@@ -50,3 +50,40 @@ jobs:
       - run: uv run dbt build
         working-directory: dbt
       - run: uv run pytest -q -m postgres
+
+  compose:
+    runs-on: ubuntu-latest
+    needs: lint-and-unit
+    timeout-minutes: 45
+    env:
+      CTGOV_MODE: fixtures
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and start PostgreSQL + Airflow
+        run: docker compose up -d --build --wait --wait-timeout 600
+      - name: DAG structure test inside the Airflow container
+        run: |
+          docker compose exec -T airflow python -m pytest -q -rs -p no:cacheprovider \
+            /opt/airflow/tests/test_dag.py | tee dag-test.log
+          if grep -qi skipped dag-test.log; then echo "DAG test was skipped"; exit 1; fi
+      - name: Run the DAG end to end on fixtures
+        run: docker compose exec -T airflow airflow dags test ctgov_weekly 2026-12-01
+      - name: Marts are populated
+        run: |
+          n=$(docker compose exec -T postgres psql -U postgres -d postgres -tA \
+            -c "select count(*) from marts.fct_studies")
+          echo "marts.fct_studies: $n rows"
+          test "$n" -gt 0
+          c=$(docker compose exec -T postgres psql -U postgres -d postgres -tA \
+            -c "select count(*) from marts.stop_reason_category")
+          echo "marts.stop_reason_category: $c rows"
+          test "$c" -gt 0
+          docker compose exec -T airflow test -s /opt/project/site/index.html
+      - name: Container logs on failure
+        if: failure()
+        run: |
+          docker compose ps -a
+          docker compose logs --no-color --tail=300
+      - name: Tear down
+        if: always()
+        run: docker compose down -v
