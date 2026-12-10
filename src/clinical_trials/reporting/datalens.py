@@ -46,13 +46,13 @@ def tables(frames: dict[str, pd.DataFrame]) -> dict[str, pd.DataFrame]:
         columns={
             "n": "n_studies",
             "n_completed": "n_completed",
-            "n_stopped": "n_stopped_all",
+            "n_stopped": "n_stopped_all_types",
             "n_active": "n_active",
             "n_final_i": "n_final",
             "n_stopped_i": "n_stopped",
         }
     )
-    stops = year_columns(frames["stops"]).rename(columns={"n": "n_stopped"})
+    stops = year_columns(frames["stops"]).rename(columns={"n": "n_with_reason"})
     results = year_columns(frames["results"]).rename(
         columns={"n": "n_completed", "n_no_results": "n_no_results"}
     )

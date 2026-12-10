@@ -1,4 +1,4 @@
-area,phase_group,sponsor_class,start_year,start_year_label,category,n_stopped
+area,phase_group,sponsor_class,start_year,start_year_label,category,n_with_reason
 ЛОР-болезни,early_phase1,OTHER,2012-01-01,2012,other,1
 ЛОР-болезни,early_phase1,OTHER,2016-01-01,2016,safety,1
 ЛОР-болезни,early_phase1,OTHER,2024-01-01,2024,enrollment,1

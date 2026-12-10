@@ -1,4 +1,4 @@
-area,phase_group,sponsor_class,start_year,start_year_label,n_studies,n_completed,n_stopped_all,n_active,n_final,n_stopped
+area,phase_group,sponsor_class,start_year,start_year_label,n_studies,n_completed,n_stopped_all_types,n_active,n_final,n_stopped
 ЛОР-болезни,early_phase1,OTHER,2012-01-01,2012,1,0,1,0,1,1
 ЛОР-болезни,early_phase1,OTHER,2016-01-01,2016,1,0,1,0,1,1
 ЛОР-болезни,early_phase1,OTHER,2018-01-01,2018,1,0,0,0,0,0
