@@ -4,7 +4,6 @@
 .env.*
 !.env.example
 .superpowers
-.claude
 .pytest_cache
 .ruff_cache
 **/__pycache__
