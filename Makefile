@@ -2,7 +2,7 @@ UV ?= uv
 RUN = $(UV) run
 MODE ?= full
 
-.PHONY: setup test lint ingest load dbt notebooks dashboard excel all demo up down clean
+.PHONY: setup test lint ingest load dbt notebooks dashboard excel datalens all demo up down clean
 
 setup:            ## установить зависимости
 	$(UV) sync --all-groups
@@ -31,6 +31,9 @@ notebooks:        ## собрать ноутбуки из notebooks/src и вы�
 
 dashboard:        ## собрать статический дашборд в site/
 	$(RUN) python -m clinical_trials.dashboard.build
+
+datalens:         ## CSV для Yandex DataLens в reports/datalens/
+	$(RUN) python -m clinical_trials.reporting.datalens
 
 excel:            ## собрать reports/summary.xlsx
 	$(RUN) python -m clinical_trials.reporting.excel

@@ -84,6 +84,7 @@ make dbt        # витрины и тесты dbt
 make notebooks  # собрать и выполнить ноутбуки, обновить reports/findings.json
 make dashboard  # собрать статический дашборд в site/
 make excel      # сводка для руководства: reports/summary.xlsx
+make datalens   # CSV для Yandex DataLens: reports/datalens/
 ```
 
 Полный срез ([docs/snapshot.md](docs/snapshot.md)) строится из официального bulk-архива ClinicalTrials.gov, скачанного в браузере: пошаговые команды, размеры таблиц и дата среза описаны там. Для публикаций нужен ключ OpenAlex: `OPENALEX_API_KEY` в `.env` (шаблон — `.env.example`, файл не коммитится). Данные `data/raw`, `data/parquet` и `data/pgdata` в репозиторий не входят; если в пути к репозиторию есть пробелы, каталог PostgreSQL лежит в `~/.local/share/clinical-trials-analytics/pgdata`.
@@ -153,4 +154,4 @@ A/B-тестов в проекте нет: сравнения индустрии
 
 ## Дальше
 
-Excel-сводка готова ([`reports/summary.xlsx`](reports/summary.xlsx)); оркестрация (Airflow, Docker Compose) готова; BI-дашборд (DataLens) ещё не сделан.
+Excel-сводка готова ([`reports/summary.xlsx`](reports/summary.xlsx)); оркестрация (Airflow, Docker Compose) готова; BI-дашборд в Yandex DataLens: выгрузки готовы, описание в [docs/datalens.md](docs/datalens.md).
