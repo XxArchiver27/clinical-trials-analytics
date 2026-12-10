@@ -93,16 +93,21 @@ make excel      # сводка для руководства: reports/summary.xl
 ```bash
 make up                       # PostgreSQL 16 + Airflow 3.1 (standalone), UI: http://localhost:8080
 CTGOV_MODE=fixtures make up   # то же, но на фикстурах вместо живого реестра
-make down
+make down                     # остановить; база, выгрузки и Parquet лежат в томах и сохраняются
+make clean                    # то же и удалить тома
 ```
+
+Порты `5432` и `8080` публикуются только на `127.0.0.1`; если `5432` занят локальным PostgreSQL, остановите его или измените порт в `docker-compose.yml`. Если том PostgreSQL создан раньше, чем появился `docker/postgres/init.sql`, создайте базу вручную: `docker compose exec postgres createdb -U postgres airflow` (или `make clean`).
 
 DAG `ctgov_weekly` (`airflow/dags/ctgov_weekly.py`) запускается `@weekly`, `catchup=False`. Задачи идут строго по цепочке, каждая вызывает уже существующую точку входа проекта:
 
-1. `download_increment` — `ingest.run --mode full --download-only --since <конец предыдущего успешного интервала>`; без предыдущего успешного запуска выгружает всё; при `CTGOV_MODE=fixtures` пропускается;
-2. `flatten_and_load` — разворачивание JSON в Parquet и загрузка в схему `raw` (`ingest.run`);
+1. `download_increment` — `ingest.run --mode full --download-only --since <конец предыдущего успешного интервала>`; при `CTGOV_MODE=fixtures` пропускается;
+2. `flatten_and_load` — разворачивание JSON в Parquet и загрузка в схему `raw` (`ingest.run`); инкремент вливается в `raw.*` по `nct_id` одной транзакцией на таблицу (у изменённого исследования старые дочерние строки заменяются), полная выгрузка заменяет таблицы;
 3. `dbt_build` — `dbt build`: staging, витрины и тесты;
 4. `classify_stop_reasons` — `text.why_stopped`: категории причин остановки в `marts.stop_reason_category`;
 5. `build_dashboard_data` — `dashboard.build`: пересборка статического дашборда.
+
+Первый запуск в режиме `full` (или запуск, когда `raw.studies` пуста) скачивает весь реестр через API: это долго, порядка часов. Следующие запуски берут только изменения с последнего успешного запуска и вливают их в уже загруженные данные. Каталоги `data/raw` и `data/parquet` у каждого запуска свои (по его дате), дата запуска же показывается на дашборде.
 
 Проект ставится в отдельное виртуальное окружение образа (`/opt/venv`, версии из `uv.lock`), поэтому его зависимости не конфликтуют с ограничениями Airflow. Задача CI `compose` поднимает стек на фикстурах, запускает тест структуры DAG внутри контейнера, прогоняет `airflow dags test ctgov_weekly 2026-12-01` и проверяет, что `marts.fct_studies` не пуста.
 

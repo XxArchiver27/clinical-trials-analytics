@@ -62,12 +62,37 @@ jobs:
       - name: Build and start PostgreSQL + Airflow
         run: docker compose up -d --build --wait --wait-timeout 600
       - name: DAG structure test inside the Airflow container
+        shell: bash
         run: |
+          set -o pipefail
           docker compose exec -T airflow python -m pytest -q -rs -p no:cacheprovider \
             /opt/airflow/tests/test_dag.py | tee dag-test.log
           if grep -qi skipped dag-test.log; then echo "DAG test was skipped"; exit 1; fi
       - name: Run the DAG end to end on fixtures
         run: docker compose exec -T airflow airflow dags test ctgov_weekly 2026-12-01
+      - name: Increment merge (second run, small since-increment from fixtures)
+        run: |
+          docker compose exec -T airflow /opt/venv/bin/python - <<'PY'
+          import gzip, json, pathlib
+          src = "/opt/project/data/fixtures/ctgov_sample.jsonl.gz"
+          studies = [json.loads(line) for line in gzip.open(src, "rt")][:3]
+          out = pathlib.Path("/opt/project/data/raw/ctgov/2026-12-08")
+          out.mkdir(parents=True, exist_ok=True)
+          with gzip.open(out / "page_00001.jsonl.gz", "wt") as fh:
+              fh.writelines(json.dumps(s) + "\n" for s in studies)
+          state = {"next_token": None, "pages": 1, "studies": 3, "since": "2026-12-01"}
+          (out / "_state.json").write_text(json.dumps(state))
+          PY
+          before=$(docker compose exec -T postgres psql -U postgres -d postgres -tA \
+            -c "select count(*) from raw.studies")
+          docker compose exec -T -e SNAPSHOT_DATE=2026-12-08 airflow \
+            /opt/venv/bin/python -m clinical_trials.ingest.run --mode full --skip-download \
+            --skip-openalex | tee merge.log
+          grep -q "merge of an increment" merge.log
+          after=$(docker compose exec -T postgres psql -U postgres -d postgres -tA \
+            -c "select count(*) from raw.studies")
+          echo "raw.studies before=$before after=$after"
+          test "$before" -gt 3 && test "$before" = "$after"
       - name: Marts are populated
         run: |
           n=$(docker compose exec -T postgres psql -U postgres -d postgres -tA \

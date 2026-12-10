@@ -2,7 +2,7 @@ UV ?= uv
 RUN = $(UV) run
 MODE ?= full
 
-.PHONY: setup test lint ingest load dbt notebooks dashboard excel all demo up down
+.PHONY: setup test lint ingest load dbt notebooks dashboard excel all demo up down clean
 
 setup:            ## установить зависимости
 	$(UV) sync --all-groups
@@ -43,5 +43,8 @@ demo:             ## быстрый прогон на фикстурах без 
 up:               ## PostgreSQL + Airflow в Docker (UI: http://localhost:8080; CTGOV_MODE=fixtures для демо)
 	docker compose up -d --build --wait
 
-down:
+down:             ## остановить контейнеры (данные в томах сохраняются)
+	docker compose down
+
+clean:            ## остановить и удалить тома: базу, выгрузки, Parquet
 	docker compose down -v

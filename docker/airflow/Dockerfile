@@ -1,5 +1,5 @@
 # Airflow 3.1.8 on Python 3.12. The project (pandas, dbt, CatBoost, ...) is installed into its
-# own virtualenv from uv.lock, so its pins never collide with Airflow's constraint set;
+# own virtualenv from uv.lock (runtime dependencies + dbt, no notebook/lint tooling), so its pins never collide with Airflow's constraint set;
 # DAG tasks call /opt/venv/bin/python and /opt/venv/bin/dbt through BashOperator.
 FROM apache/airflow:3.1.8-python3.12
 
@@ -21,13 +21,13 @@ ENV UV_PROJECT_ENVIRONMENT=/opt/venv \
 WORKDIR /opt/project
 # 1) third-party dependencies (cached until pyproject.toml / uv.lock change)
 COPY --chown=airflow:root pyproject.toml uv.lock ./
-RUN UV_PYTHON="$(command -v python)" uv sync --frozen --all-groups --no-install-project
+RUN UV_PYTHON="$(command -v python)" uv sync --frozen --no-dev --group dbt --no-install-project
 # 2) the project itself (editable: config.PROJECT_ROOT must resolve to /opt/project)
 COPY --chown=airflow:root src ./src
 COPY --chown=airflow:root dbt ./dbt
 COPY --chown=airflow:root data/fixtures ./data/fixtures
 COPY --chown=airflow:root reports/findings.json ./reports/findings.json
-RUN UV_PYTHON="$(command -v python)" uv sync --frozen --all-groups \
+RUN UV_PYTHON="$(command -v python)" uv sync --frozen --no-dev --group dbt \
     && mkdir -p data/raw data/parquet site dbt/target dbt/logs
 
 COPY --chown=airflow:root airflow/dags /opt/airflow/dags

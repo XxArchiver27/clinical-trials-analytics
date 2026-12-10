@@ -22,9 +22,13 @@ PY = os.environ.get("CTGOV_PYTHON", "/opt/venv/bin/python")
 DBT = str(Path(PY).with_name("dbt"))
 PROJECT_DIR = os.environ.get("CTGOV_PROJECT_DIR", "/opt/project")
 
-_STRICT = f"set -euo pipefail\ncd {PROJECT_DIR}\n"
+# Each run keeps its raw/parquet files under its own date; the dashboard shows the same date.
+_RUN_DATE = "{{ (logical_date or dag_run.run_after) | ds }}"
+_STRICT = f'set -euo pipefail\nexport SNAPSHOT_DATE="{_RUN_DATE}"\ncd {PROJECT_DIR}\n'
 
 # `prev_data_interval_end_success` is None on the first run: then no --since, i.e. a full pull.
+# Later runs download only studies updated since then and merge them into raw.* by nct_id
+# (ingest.run falls back to a full load if raw.studies is empty).
 _SINCE = "{{ (prev_data_interval_end_success | ds) if prev_data_interval_end_success else '' }}"
 
 DOWNLOAD = (
